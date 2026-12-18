@@ -1,0 +1,12 @@
+{
+  "desktop": "Desktop", "terminal": "Terminal", "app": "App",
+  "about": "About %1", "aboutOmarchy": "About Omarchy", "settings": "Settings…", "quit": "Quit %1", "lock": "Lock Screen",
+  "file": "File", "edit": "Edit", "view": "View", "window": "Window", "help": "Help", "shell": "Shell", "history": "History",
+  "undo": "Undo", "redo": "Redo", "cut": "Cut", "copy": "Copy", "paste": "Paste", "selectAll": "Select All",
+  "close": "Close", "float": "Floating", "fullscreen": "Full Screen", "workspace": "Workspace %1",
+  "shortcuts": "Keyboard Shortcuts", "manual": "Omarchy Manual",
+  "newTerminal": "New Terminal", "apps": "Apps…", "nextBackground": "Next Background", "themes": "Themes…",
+  "newWindow": "New Window", "closeWindow": "Close Window", "bigger": "Zoom In", "smaller": "Zoom Out", "actualSize": "Actual Size",
+  "newTab": "New Tab", "closeTab": "Close Tab", "reload": "Reload", "back": "Back", "forward": "Forward",
+  "new": "New", "open": "Open…", "save": "Save", "saveAs": "Save As…"
+}

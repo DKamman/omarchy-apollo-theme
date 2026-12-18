@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "apollo.menubar",
+  "name": "Apollo menu bar",
+  "version": "1.0.0",
+  "author": "apollo",
+  "description": "macOS-style menu bar: a gear that opens the Omarchy menu, the focused app's name and its menus, with a working Window menu",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "MenuBar.qml" },
+  "barWidget": { "displayName": "Apollo menu bar", "description": "macOS-style app menu bar", "category": "Compositor", "allowMultiple": false, "defaultSection": "left" }
+}
