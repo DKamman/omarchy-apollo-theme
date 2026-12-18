@@ -9,7 +9,7 @@ Apollo is a theme for [Omarchy](https://omarchy.org) 4.x (Hyprland with the Quic
   - the Omarchy logo (opens the Omarchy menu), as in stock Omarchy;
   - the focused app's name in bold, macOS-style ("Bureaublad" on an empty workspace);
   - a **rolling clock**: `vr 18 dec` on an empty workspace, rolling up to `vr 18 dec 20:19` once a window opens.
-- **A desktop clock**: large and centred, shown only on an empty workspace, under the windows.
+- **A desktop flip clock**: large and centred, hours and minutes on two split-flap cards that flip each minute,, shown only on an empty workspace, under the windows.
 - **A dock that groups apps per workspace**. It sits on the wallpaper on an empty workspace, slides away once a window opens, and comes back on a frosted shelf when the pointer touches the bottom edge.
 - **An aerial-style video wallpaper**:
   - slow motion while locked;

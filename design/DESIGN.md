@@ -55,6 +55,7 @@ Voor vensters, menu's en shellpanelen:
   - **Besluit**: de bestaande widgets in het midden (indicators, elsewhen, weer, updates) blijven in het midden. De ingebouwde klok in het midden is vervangen door de Apollo-klok rechts.
 
 ## Klok-widget op het bureaublad
+- **Flip-klok** (rolodex): uren en minuten staan op twee glazen kaarten (`rgb(32,32,40)` op 78%, rand 16%, radius 14) met een scheidingslijn in het midden. Bij een nieuwe waarde klapt de bovenste helft in 0,26 s omlaag en valt de onderste helft van de nieuwe waarde in 0,32 s op zijn plek; de klappende helft wordt daarbij iets donkerder.
 
 - HH:MM, gecentreerd, 58px van de bovenrand, Inter Medium, ~104px (schaalt mee met de schermbreedte), letter-spacing -0.03em, cijfers met vaste breedte.
 - Hij ligt op de bureaubladlaag, onder de vensters, en vervaagt in 0,45 s zodra er een venster op de workspace staat.
