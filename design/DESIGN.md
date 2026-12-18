@@ -73,6 +73,7 @@ Voor vensters, menu's en shellpanelen:
 - Stijl op een lege workspace: geen container, met daaronder een gradient van 130px vanaf de onderrand. Bij open vensters een frosted container: `rgb(30,30,38)` op 34%, rand op 16%, radius 18, padding 6.
 - **Besluit**:
   - het is een eigen plugin (`apollo.dock`) en het native dock staat uit;
+  - de vakken per workspace hebben ook op een lege workspace een frosted blur (eigen layer-regel met `ignore_alpha` 0.03);
   - een klik focust het venster van die app, wat ook naar de workspace wisselt;
   - per workspace staat elke app één keer in het dock;
   - Omarchy nummert workspaces per monitor in blokken van tien (11–20, ...); het dock toont ze als 1–10.
