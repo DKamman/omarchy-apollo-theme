@@ -43,8 +43,9 @@ Voor vensters, menu's en shellpanelen:
 
 - 26px hoog, Inter Medium 12px, `#ededed`, zonder achtergrond of randen.
   - **Besluit**: de bar staat op "opaque" met `background-alpha = 0` in het thema. De clear-modus van Omarchy kiest zijn tekstkleur zelf op basis van de wallpaper (en wordt op een lichte wallpaper donker); zo blijft de tekst altijd `#ededed`.
-- **Gradient**: van `rgba(0,0,0,.65)` naar 0, met stops op 0/28/58/82/100%. Normaal 46px onder de bar, op een lege workspace 230px. Hij trekt vloeiend in.
+- **Gradient**: van `rgba(0,0,0,.65)` naar 0, met stops op 0/28/58/82/100%. Normaal 46px onder de bar, op een lege workspace 230px.
   - **Besluit**: de plugin `apollo.desktop` tekent de gradient op de bureaubladlaag. Vensters liggen er dus overheen in plaats van eronder: op de bar zelf is hij altijd zichtbaar, over vensterinhoud nooit.
+  - **Besluit**: de korte en de lange gradient faden in 0,45 s in elkaar over in plaats van dat één gradient van hoogte verandert. Een krimpende gradient leek achter de bar en de doorzichtige vensters te verschuiven.
 - **Links**:
   - het Omarchy-logo (`omarchy.menu`), dat het Omarchy-menu opent. **Besluit**: het tandwiel uit de mockup is vervangen door het logo;
   - de naam van de gefocuste app in vet (Inter 700), "Bureaublad" op een lege workspace.

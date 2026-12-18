@@ -76,15 +76,22 @@ Item {
 
         readonly property int barHeight: 26
 
-        // Top gradient: bar + 46px with windows, bar + 230px on an empty workspace.
+        // Top gradient: bar + 46px with windows, bar + 230px on an empty
+        // workspace. The two cross-fade rather than one changing height, so
+        // nothing moves behind the bar or behind see-through windows.
         Rectangle {
-          id: topGrad
           anchors { left: parent.left; right: parent.right; top: parent.top }
-          height: win.barHeight + (win.empty ? 230 : 46)
+          height: win.barHeight + 46
           gradient: Gradient5 {}
-          Behavior on height {
-            NumberAnimation { duration: Style.duration(550); easing.type: Easing.Bezier; easing.bezierCurve: root.ease }
-          }
+          opacity: win.empty ? 0 : 1
+          Behavior on opacity { NumberAnimation { duration: Style.duration(450); easing.type: Easing.OutCubic } }
+        }
+        Rectangle {
+          anchors { left: parent.left; right: parent.right; top: parent.top }
+          height: win.barHeight + 230
+          gradient: Gradient5 {}
+          opacity: win.empty ? 1 : 0
+          Behavior on opacity { NumberAnimation { duration: Style.duration(450); easing.type: Easing.OutCubic } }
         }
 
         // Bottom gradient behind the dock, empty workspaces only.
