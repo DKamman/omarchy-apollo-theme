@@ -71,7 +71,7 @@ fi
 # ------------------------------------------------------------------ theme --
 say "Installing the theme to $THEME_DIR"
 mkdir -p "$THEME_DIR/backgrounds"
-cp "$REPO"/theme/{colors.toml,hyprland.lua,shell.toml} "$THEME_DIR/"
+cp "$REPO"/theme/{colors.toml,hyprland.lua,shell.toml,foot.ini} "$THEME_DIR/"
 if [[ -n $VIDEO ]]; then
   VIDEO="$(realpath "$VIDEO")"
   [[ -f $VIDEO ]] || { echo "no such video: $VIDEO" >&2; exit 1; }

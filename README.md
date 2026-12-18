@@ -89,6 +89,7 @@ The app name, the dock tooltips and the clock follow Omarchy's language. The ins
 ## Known limitations
 
 - **No app menus.** Wayland apps don't publish their menus and Hyprland has no global-menu support, so the bar shows only the app's name, not its menus.
+- **Terminal blur.** foot only asks Hyprland for blur when its own background is see-through, so the theme ships a `foot.ini` with `alpha=0.99` + `blur=yes` (the Glassy window rule does the real fading). Terminals opened before installing need a restart.
 - **Glass level.** Omarchy's Glassy Windows mode loads after the theme, so windows get its 75% opacity and 4×2 blur rather than the spec's 78% and 8×3.
 - **Fonts.** Inter is used by Apollo's widgets and, after your next login, by the Omarchy menu, polkit, clipboard and emoji picker (`OMARCHY_MENU_FONT`). Omarchy's built-in bar icons and settings panels follow the system monospace font, which also drives the terminals, so they stay monospace.
 - **The top gradient is under windows**, not over them: it lives on the desktop layer.
