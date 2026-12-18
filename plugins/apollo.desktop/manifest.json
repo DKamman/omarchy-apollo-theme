@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "apollo.desktop",
+  "name": "Apollo desktop",
+  "version": "1.0.0",
+  "author": "apollo",
+  "description": "Apollo theme desktop layer: big clock on empty workspaces and the soft top and bottom gradients behind the bar and dock",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Desktop.qml" }
+}
