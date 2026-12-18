@@ -1,0 +1,13 @@
+[Unit]
+Description=Apollo theme: aerial-style wallpaper speed on lock/unlock
+PartOf=graphical-session.target
+After=graphical-session.target owed.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/apollo-theme/apollo-wallpaperd
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
