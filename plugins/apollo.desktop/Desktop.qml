@@ -5,9 +5,8 @@ import Quickshell.Wayland
 import qs.Commons
 
 // Apollo's desktop layer, drawn between the wallpaper and the windows:
-//  - a dark gradient from the top edge behind the clear bar, which reaches far
-//    down on an empty workspace so the big clock reads on any wallpaper, and
-//    pulls in once a window opens;
+//  - a fixed dark gradient from the top edge behind the clear bar, reaching
+//    far enough down that the big clock reads on any wallpaper;
 //  - the big HH:MM clock, centred near the top, only on an empty workspace;
 //  - the mirrored gradient up from the bottom edge behind the dock, also only
 //    on an empty workspace.
@@ -76,22 +75,12 @@ Item {
 
         readonly property int barHeight: 26
 
-        // Top gradient: bar + 46px with windows, bar + 230px on an empty
-        // workspace. The two cross-fade rather than one changing height, so
-        // nothing moves behind the bar or behind see-through windows.
-        Rectangle {
-          anchors { left: parent.left; right: parent.right; top: parent.top }
-          height: win.barHeight + 46
-          gradient: Gradient5 {}
-          opacity: win.empty ? 0 : 1
-          Behavior on opacity { NumberAnimation { duration: Style.duration(450); easing.type: Easing.OutCubic } }
-        }
+        // Top gradient: always bar + 230px, never animated. Windows lie over
+        // it; through see-through windows it shows as a steady darker band.
         Rectangle {
           anchors { left: parent.left; right: parent.right; top: parent.top }
           height: win.barHeight + 230
           gradient: Gradient5 {}
-          opacity: win.empty ? 1 : 0
-          Behavior on opacity { NumberAnimation { duration: Style.duration(450); easing.type: Easing.OutCubic } }
         }
 
         // Bottom gradient behind the dock, empty workspaces only.
