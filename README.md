@@ -7,7 +7,7 @@ Apollo is a theme for [Omarchy](https://omarchy.org) 4.x (Hyprland with the Quic
 - **A Spaces-like workspace slide**: a horizontal slide of about 0.6s that starts fast and lands softly.
 - **A clear top bar** over a soft dark gradient, with:
   - the Omarchy logo (opens the Omarchy menu), as in stock Omarchy;
-  - a **macOS-style menu bar** with the focused app's name in bold and its menus (the *Window* menu works: close, floating, full screen, workspace 1–5);
+  - the focused app's name in bold, macOS-style ("Bureaublad" on an empty workspace);
   - a **rolling clock**: `vr 18 dec` on an empty workspace, rolling up to `vr 18 dec 20:19` once a window opens.
 - **A desktop clock**: large and centred, shown only on an empty workspace, under the windows.
 - **A dock that groups apps per workspace**. It sits on the wallpaper on an empty workspace, slides away once a window opens, and comes back on a frosted shelf when the pointer touches the bottom edge.
@@ -72,14 +72,14 @@ The video lives wherever you keep it. The theme's `backgrounds/1-aerial.mp4` is 
 
 ## Language
 
-The menu bar, the dock tooltips and the clock follow Omarchy's language. The installer pins them to Dutch, the language of the design: `"language": "nl"` on `apollo.menubar` and on the `apollo.dock` entry in `plugins[]`, and `"locale": "nl-NL"` on `apollo.clock` in `~/.config/omarchy/shell.json`. Remove those keys to follow Omarchy's own setting. Strings ship in English and Dutch (`i18n/`).
+The app name, the dock tooltips and the clock follow Omarchy's language. The installer pins them to Dutch, the language of the design: `"language": "nl"` on `apollo.menubar` and on the `apollo.dock` entry in `plugins[]`, and `"locale": "nl-NL"` on `apollo.clock` in `~/.config/omarchy/shell.json`. Remove those keys to follow Omarchy's own setting. Strings ship in English and Dutch (`i18n/`).
 
 ## How it differs from stock Omarchy
 
 | Area | Stock Omarchy | Apollo |
 | --- | --- | --- |
 | Bar background | opaque, glassy or clear (clear picks its text color from the wallpaper) | "opaque" made fully transparent by the theme, so the text is always `#ededed`; the gradient behind it comes from `apollo.desktop` |
-| Bar left | Omarchy logo + workspace switcher | Omarchy logo + `apollo.menubar` (app menu bar); no workspace switcher. The menu bar has an optional gear (`"gear": true`) |
+| Bar left | Omarchy logo + workspace switcher | Omarchy logo + `apollo.menubar` (bold app name); no workspace switcher |
 | Bar clock | `omarchy.clock` in the centre | `apollo.clock` at the far right; the rest of the centre (indicators, elsewhen, weather, updates) stays |
 | Dock | `omarchy.dock`: pinned and running apps, app grid, minimizing | turned off; `apollo.dock` groups running apps per workspace (derived from `omarchy.dock`'s window bookkeeping, without pinning, launching, the app grid or minimizing) |
 | Desktop | wallpaper only | `apollo.desktop`: big clock and gradients on the desktop layer |
@@ -88,7 +88,7 @@ The menu bar, the dock tooltips and the clock follow Omarchy's language. The ins
 
 ## Known limitations
 
-- **App menus are generic.** Wayland apps don't publish their menus, and Hyprland has no global-menu support. The menus are chosen by the kind of app (terminal, browser, other, desktop). Only *Window*, the app-name menu's *Quit*, the desktop items and *Help* do something. Edit items such as Copy and Paste are placeholders.
+- **No app menus.** Wayland apps don't publish their menus and Hyprland has no global-menu support, so the bar shows only the app's name, not its menus.
 - **Glass level.** Omarchy's Glassy Windows mode loads after the theme, so windows get its 75% opacity and 4×2 blur rather than the spec's 78% and 8×3.
 - **Fonts.** Inter is used by Apollo's widgets and, after your next login, by the Omarchy menu, polkit, clipboard and emoji picker (`OMARCHY_MENU_FONT`). Omarchy's built-in bar icons and settings panels follow the system monospace font, which also drives the terminals, so they stay monospace.
 - **The top gradient is under windows**, not over them: it lives on the desktop layer.

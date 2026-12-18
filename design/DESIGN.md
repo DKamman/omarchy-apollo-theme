@@ -7,7 +7,7 @@ Onder elk onderdeel staat **Besluit** voor wat er tijdens het bouwen is besloten
 ## Algemeen
 
 - **Lettertype**: Inter voor alle shell-UI. De terminals houden het monospace-font van Omarchy.
-  - **Besluit**: Apollo's eigen widgets (menubalk, klok, dock, bureaubladklok) zetten Inter zelf. Het Omarchy-menu, polkit, het klembord en de emoji-kiezer krijgen Inter via `OMARCHY_MENU_FONT` (actief na opnieuw inloggen).
+  - **Besluit**: Apollo's eigen widgets (app-naam, klok, dock, bureaubladklok) zetten Inter zelf. Het Omarchy-menu, polkit, het klembord en de emoji-kiezer krijgen Inter via `OMARCHY_MENU_FONT` (actief na opnieuw inloggen).
   - **Benadering**: de ingebouwde bar-iconen en de instellingenpanelen volgen in Omarchy het systeembrede `monospace`-alias. Dat alias aanpassen zou ook de terminals veranderen, dus die panelen blijven monospace.
 - **Tekstkleur**: `#ededed`.
 - **Geen schaduwen** op tekst of iconen in de bar. Het contrast komt alleen uit gradients.
@@ -20,7 +20,7 @@ Onder elk onderdeel staat **Besluit** voor wat er tijdens het bouwen is besloten
 
 ## Glasstijl
 
-Voor vensters, dropdowns en shellpanelen:
+Voor vensters, menu's en shellpanelen:
 
 - achtergrond `rgb(32,32,40)` op 78%, met een blur van de achtergrond;
 - rand 1px `#ededed` op 16%, het actieve venster op 40%;
@@ -46,15 +46,9 @@ Voor vensters, dropdowns en shellpanelen:
 - **Gradient**: van `rgba(0,0,0,.65)` naar 0, met stops op 0/28/58/82/100%. Normaal 46px onder de bar, op een lege workspace 230px. Hij trekt vloeiend in.
   - **Besluit**: de plugin `apollo.desktop` tekent de gradient op de bureaubladlaag. Vensters liggen er dus overheen in plaats van eronder: op de bar zelf is hij altijd zichtbaar, over vensterinhoud nooit.
 - **Links**:
-  - het Omarchy-logo (`omarchy.menu`), dat het Omarchy-menu opent. **Besluit**: het tandwiel uit de mockup is vervangen door het logo; het zit nog in de menubalk als optie (`"gear": true`);
-  - een menubalk zoals in macOS: de app-naam in vet (Inter 700) en daarna de menu's.
-  - **Besluit**: Wayland-apps exporteren hun menu's niet, en voor Hyprland bestaat er geen global-menu-plugin. De menu's horen daarom bij een soort app: terminal (Shell, Wijzig, Weergave, Venster, Help), browser (Bestand, Wijzig, Weergave, Geschiedenis, Venster, Help), overige apps en het bureaublad.
-  - Het menu **Venster** werkt echt (sluiten, zwevend, volledig scherm, workspace 1–5). Werkende extra's:
-    - Bureaublad: nieuwe terminal, apps, volgende achtergrond, thema's, vergrendelen;
-    - Help: sneltoetsen en de handleiding;
-    - de app-naam: "Stop <app>".
-  - Bewerk-items als Kopieer en Plak zijn nog placeholders.
-- **Dropdowns**: glasstijl, minimaal 230px breed, 5px padding, Inter 13px, items van 26px, hover op 14%, scheidingslijnen op 12%, sneltoetsen op 50% en een vinkje bij actieve opties. Met een menu open opent hoveren over een andere titel dat menu.
+  - het Omarchy-logo (`omarchy.menu`), dat het Omarchy-menu opent. **Besluit**: het tandwiel uit de mockup is vervangen door het logo;
+  - de naam van de gefocuste app in vet (Inter 700), "Bureaublad" op een lege workspace.
+  - **Besluit**: de app-menu's uit het ontwerp (Bestand, Wijzig, Venster...) en hun dropdowns zijn geschrapt. Wayland-apps geven hun menu's niet door en Hyprland heeft geen global-menu-ondersteuning, dus de menu's konden alleen vaste stand-ins zijn.
 - **Geen workspace-switcher** in de bar.
 - **Rechts**: de systeemiconen en daarna de klok. De klok toont `vr 18 dec` op een lege workspace en rolt in 0,5 s omhoog naar `vr 18 dec 20:19` zodra er een venster is.
   - **Besluit**: de bestaande widgets in het midden (indicators, elsewhen, weer, updates) blijven in het midden. De ingebouwde klok in het midden is vervangen door de Apollo-klok rechts.
@@ -81,7 +75,7 @@ Voor vensters, dropdowns en shellpanelen:
   - een klik focust het venster van die app, wat ook naar de workspace wisselt;
   - per workspace staat elke app één keer in het dock;
   - Omarchy nummert workspaces per monitor in blokken van tien (11–20, ...); het dock toont ze als 1–10.
-- **Benadering**: geen pinnen, geen apps starten vanuit het dock, geen app-grid en geen minimaliseren. Daarvoor blijft het Omarchy-menu (tandwiel) of Super+Space.
+- **Benadering**: geen pinnen, geen apps starten vanuit het dock, geen app-grid en geen minimaliseren. Daarvoor blijft het Omarchy-menu (logo) of Super+Space.
 
 ## Bewegende wallpaper
 

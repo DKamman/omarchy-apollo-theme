@@ -1,12 +1,1 @@
-{
-  "desktop": "Bureaublad", "terminal": "Terminal", "app": "App",
-  "about": "Over %1", "aboutOmarchy": "Over Omarchy", "settings": "Instellingen…", "quit": "Stop %1", "lock": "Vergrendel",
-  "file": "Bestand", "edit": "Wijzig", "view": "Weergave", "window": "Venster", "help": "Help", "shell": "Shell", "history": "Geschiedenis",
-  "undo": "Ongedaan maken", "redo": "Opnieuw", "cut": "Knip", "copy": "Kopieer", "paste": "Plak", "selectAll": "Selecteer alles",
-  "close": "Sluiten", "float": "Zwevend", "fullscreen": "Volledig scherm", "workspace": "Workspace %1",
-  "shortcuts": "Sneltoetsen", "manual": "Omarchy-handleiding",
-  "newTerminal": "Nieuwe terminal", "apps": "Apps…", "nextBackground": "Volgende achtergrond", "themes": "Thema's…",
-  "newWindow": "Nieuw venster", "closeWindow": "Sluit venster", "bigger": "Groter", "smaller": "Kleiner", "actualSize": "Standaardgrootte",
-  "newTab": "Nieuw tabblad", "closeTab": "Sluit tabblad", "reload": "Herlaad", "back": "Terug", "forward": "Vooruit",
-  "new": "Nieuw", "open": "Open…", "save": "Bewaar", "saveAs": "Bewaar als…"
-}
+{ "desktop": "Bureaublad", "terminal": "Terminal", "app": "App" }
