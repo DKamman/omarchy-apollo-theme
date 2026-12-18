@@ -197,9 +197,9 @@ Item {
         // Flip (rolodex) clock: hours and minutes on two glass cards.
         Row {
           id: clock
-          readonly property int px: Math.round(Math.max(52, Math.min(104, win.width * 0.085)))
+          readonly property int px: Math.round(Math.max(64, Math.min(140, win.width * 0.11)))
           anchors.horizontalCenter: parent.horizontalCenter
-          y: 58
+          y: Math.round(win.height * 0.12)
           spacing: Math.round(px * 0.14)
           opacity: win.empty ? 1 : 0
           Behavior on opacity { NumberAnimation { duration: Style.duration(450); easing.type: Easing.OutCubic } }
