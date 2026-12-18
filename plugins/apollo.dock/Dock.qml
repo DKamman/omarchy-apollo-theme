@@ -13,7 +13,7 @@ import qs.Commons as Commons
 //
 // On an empty workspace the dock sits on the wallpaper with no shelf (the
 // apollo.desktop gradient keeps it readable). Once the workspace has a window
-// it slides down out of view and comes back, on a frosted shelf, when the
+// it slides straight down out of view (no fade) and comes back, on a frosted shelf, when the
 // pointer touches the bottom edge. No magnification on hover.
 //
 // Derived from omarchy.dock's window and workspace bookkeeping; it does not
@@ -151,20 +151,29 @@ Item {
 
         Rectangle {
           id: body
-          readonly property bool shelf: win.occupied
+          // The frosted shelf only belongs to a dock called up over windows.
+          // It switches while the dock is off screen, so moving between
+          // empty and full workspaces is a pure slide, with no fade.
+          property bool shelf: false
+          function syncShelf() {
+            if (win.shown && win.occupied) shelf = true
+            else if (!win.occupied) shelf = false
+          }
+          Connections {
+            target: win
+            function onShownChanged() { body.syncShelf() }
+            function onOccupiedChanged() { body.syncShelf() }
+          }
           anchors.horizontalCenter: parent.horizontalCenter
           width: content.implicitWidth + 12
           height: content.implicitHeight + 12
-          y: win.height - height - (win.shown ? 8 : -16)
-          opacity: win.shown ? 1 : 0
+          // Shown: 8px above the bottom edge. Hidden: just below it, out of view.
+          y: win.shown ? win.height - height - 8 : win.height + 2
           radius: 18
           color: shelf ? Qt.rgba(30 / 255, 30 / 255, 38 / 255, 0.34) : "transparent"
           border.width: 1
           border.color: shelf ? Qt.rgba(0.929, 0.929, 0.929, 0.16) : "transparent"
           Behavior on y { NumberAnimation { duration: Style.duration(450); easing.type: Easing.Bezier; easing.bezierCurve: root.ease } }
-          Behavior on opacity { NumberAnimation { duration: Style.duration(300) } }
-          Behavior on color { ColorAnimation { duration: Style.duration(450) } }
-          Behavior on border.color { ColorAnimation { duration: Style.duration(450) } }
 
           HoverHandler { id: bodyHover }
 
