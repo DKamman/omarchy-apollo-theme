@@ -98,16 +98,15 @@ for p in "${PLUGINS[@]}"; do
 done
 for p in "${PLUGINS[@]}"; do omarchy plugin enable "$p" >/dev/null; done
 
-# Bar: clear (the theme makes "opaque" fully transparent), menu bar on the
-# left instead of the Omarchy logo and the workspace switcher, no centre
+# Bar: clear (the theme makes "opaque" fully transparent), the Omarchy logo
+# then the menu bar on the left instead of the workspace switcher, no centre
 # clock (the Apollo clock sits at the far right), Dutch labels as designed.
 say "Arranging the bar and turning the native dock off"
 tmp=$(mktemp)
 jq '
   .bar.background = "opaque"
-  | .bar.layout.left = [{"id":"apollo.menubar","language":"nl"}]
   | .bar.layout |= with_entries(.value |= (if type == "array" then map(select(.id != "omarchy.clock" and .id != "omarchy.workspaces" and .id != "omarchy.menu" and .id != "apollo.clock" and .id != "apollo.menubar")) else . end))
-  | .bar.layout.left = [{"id":"apollo.menubar","language":"nl"}]
+  | .bar.layout.left = [{"id":"omarchy.menu"}, {"id":"apollo.menubar","language":"nl"}]
   | .bar.layout.right = ((.bar.layout.right // []) + [{"id":"apollo.clock","locale":"nl-NL"}])
   | .plugins = ((.plugins // []) | map(select(.id != "apollo.dock")) + [{"id":"apollo.dock","language":"nl"}])
 ' "$SHELL_JSON" > "$tmp" && mv "$tmp" "$SHELL_JSON"

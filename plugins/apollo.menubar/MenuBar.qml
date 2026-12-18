@@ -6,7 +6,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// A macOS-style menu bar for the focused window: a gear that opens the
+// A macOS-style menu bar for the focused window: optionally a gear that opens the
 // Omarchy menu, the app's name in bold, then its menus. Wayland apps do not
 // export their menus, so the menus come from the kind of app (terminal,
 // browser, anything else, or the empty desktop). The Window menu acts on the
@@ -144,6 +144,7 @@ BarWidget {
   }
 
   // ---- open state -----------------------------------------------------
+  readonly property bool showGear: setting("gear", false) === true
   property int openIndex: -1
   function closeMenu() { openIndex = -1 }
   function toggleMenu(i) { openIndex = openIndex === i ? -1 : i }
@@ -158,9 +159,11 @@ BarWidget {
     anchors.verticalCenter: parent.verticalCenter
     spacing: 0
 
-    // Gear: opens the Omarchy menu.
+    // Gear: opens the Omarchy menu. Off by default; Apollo keeps the
+    // Omarchy logo (omarchy.menu) in front of the menu bar. "gear": true shows it.
     Item {
-      width: 30
+      visible: root.showGear
+      width: visible ? 30 : 0
       height: root.barSize
       Image {
         anchors.centerIn: parent

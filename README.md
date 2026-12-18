@@ -6,7 +6,7 @@ Apollo is a theme for [Omarchy](https://omarchy.org) 4.x (Hyprland with the Quic
 - **Glass windows**: 1px translucent `#ededed` borders, 9px corners, 2px between windows, a soft shadow, and Omarchy's Glassy Windows mode.
 - **A Spaces-like workspace slide**: a horizontal slide of about 0.6s that starts fast and lands softly.
 - **A clear top bar** over a soft dark gradient, with:
-  - a gear that opens the Omarchy menu;
+  - the Omarchy logo (opens the Omarchy menu), as in stock Omarchy;
   - a **macOS-style menu bar** with the focused app's name in bold and its menus (the *Window* menu works: close, floating, full screen, workspace 1–5);
   - a **rolling clock**: `vr 18 dec` on an empty workspace, rolling up to `vr 18 dec 20:19` once a window opens.
 - **A desktop clock**: large and centred, shown only on an empty workspace, under the windows.
@@ -79,7 +79,7 @@ The menu bar, the dock tooltips and the clock follow Omarchy's language. The ins
 | Area | Stock Omarchy | Apollo |
 | --- | --- | --- |
 | Bar background | opaque, glassy or clear (clear picks its text color from the wallpaper) | "opaque" made fully transparent by the theme, so the text is always `#ededed`; the gradient behind it comes from `apollo.desktop` |
-| Bar left | Omarchy logo + workspace switcher | `apollo.menubar`: gear (opens the Omarchy menu) + app menu bar; no workspace switcher |
+| Bar left | Omarchy logo + workspace switcher | Omarchy logo + `apollo.menubar` (app menu bar); no workspace switcher. The menu bar has an optional gear (`"gear": true`) |
 | Bar clock | `omarchy.clock` in the centre | `apollo.clock` at the far right; the rest of the centre (indicators, elsewhen, weather, updates) stays |
 | Dock | `omarchy.dock`: pinned and running apps, app grid, minimizing | turned off; `apollo.dock` groups running apps per workspace (derived from `omarchy.dock`'s window bookkeeping, without pinning, launching, the app grid or minimizing) |
 | Desktop | wallpaper only | `apollo.desktop`: big clock and gradients on the desktop layer |

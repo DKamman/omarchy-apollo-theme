@@ -46,7 +46,7 @@ Voor vensters, dropdowns en shellpanelen:
 - **Gradient**: van `rgba(0,0,0,.65)` naar 0, met stops op 0/28/58/82/100%. Normaal 46px onder de bar, op een lege workspace 230px. Hij trekt vloeiend in.
   - **Besluit**: de plugin `apollo.desktop` tekent de gradient op de bureaubladlaag. Vensters liggen er dus overheen in plaats van eronder: op de bar zelf is hij altijd zichtbaar, over vensterinhoud nooit.
 - **Links**:
-  - een tandwiel met 8 tanden dat het Omarchy-menu opent;
+  - het Omarchy-logo (`omarchy.menu`), dat het Omarchy-menu opent. **Besluit**: het tandwiel uit de mockup is vervangen door het logo; het zit nog in de menubalk als optie (`"gear": true`);
   - een menubalk zoals in macOS: de app-naam in vet (Inter 700) en daarna de menu's.
   - **Besluit**: Wayland-apps exporteren hun menu's niet, en voor Hyprland bestaat er geen global-menu-plugin. De menu's horen daarom bij een soort app: terminal (Shell, Wijzig, Weergave, Venster, Help), browser (Bestand, Wijzig, Weergave, Geschiedenis, Venster, Help), overige apps en het bureaublad.
   - Het menu **Venster** werkt echt (sluiten, zwevend, volledig scherm, workspace 1–5). Werkende extra's:
