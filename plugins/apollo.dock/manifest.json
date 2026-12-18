@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "apollo.dock",
+  "name": "Apollo dock",
+  "version": "1.0.0",
+  "author": "apollo",
+  "description": "Dock that groups open apps per workspace; out on an empty workspace, tucked away once a window opens and back when the pointer reaches the bottom edge",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Dock.qml" },
+  "omarchy": { "derivedFrom": "omarchy.dock" }
+}
