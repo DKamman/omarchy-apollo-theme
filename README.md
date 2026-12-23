@@ -9,6 +9,8 @@ A frosted sea glass look for [Omarchy](https://omarchy.org), with its own dock. 
 Needs Omarchy 4.6.1 or newer (Hyprland 0.57).
 
 ```bash
+git clone https://github.com/DKamman/omarchy-sea-glass-theme
+cd omarchy-sea-glass-theme
 ./install.sh            # install or update
 ./install.sh --check    # report what is and isn't in place
 ./uninstall.sh          # restore the settings you had
