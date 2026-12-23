@@ -1,6 +1,6 @@
 # Sea Glass for Omarchy
 
-A frosted sea glass look for [Omarchy](https://omarchy.org), with its own dock. This one repo installs and sets up everything: the theme, the shell plugins, the UI font, and later the apps. "Sea Glass" is a working name.
+A frosted sea glass look for [Omarchy](https://omarchy.org), with its own dock. This one repo installs and sets up everything: the theme, the shell plugins, the UI font, and later the apps.
 
 > **Status:** first version, not yet run on a real Omarchy machine. Make a snapshot with `omarchy snapshot create` before you install.
 
