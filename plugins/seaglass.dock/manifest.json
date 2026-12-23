@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "seaglass.dock",
+  "name": "Sea Glass dock",
+  "version": "0.1.0",
+  "author": "DKamman",
+  "description": "Pinned apps, then a group per workspace with its open apps; the dock is the workspace switcher",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Dock.qml" }
+}

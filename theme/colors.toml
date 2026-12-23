@@ -1,0 +1,37 @@
+# Sea Glass: deep water neutrals, seafoam accent, and glass-bottle colors.
+mode = "dark"
+
+accent = "#7fd8c8"
+selection = "#2b5560"
+muted = "#8fb0b3"
+
+background = "#10292f"
+dark_background = "#0c2026"
+darker_background = "#08181d"
+lighter_background = "#1b3c44"
+
+foreground = "#eef7f5"
+dark_foreground = "#8fb0b3"
+light_foreground = "#cfe3e1"
+bright_foreground = "#ffffff"
+
+hyprland_active_border = "rgba(ffffff66)"
+hyprland_inactive_border = "rgba(ffffff29)"
+active_border_color = "#ffffff"
+active_tab_background = "#2b5560"
+
+red = "#f0897f"
+yellow = "#f0d58a"
+green = "#8ed6a4"
+cyan = "#7fd8c8"
+blue = "#7db8ea"
+magenta = "#c3a6e6"
+orange = "#eeb07a"
+brown = "#b99872"
+
+bright_red = "#ffa89f"
+bright_yellow = "#ffe6a6"
+bright_green = "#abeabd"
+bright_cyan = "#a6eee1"
+bright_blue = "#a3d0f8"
+bright_magenta = "#d9c2f5"

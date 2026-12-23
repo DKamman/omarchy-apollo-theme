@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "seaglass.backdrop",
+  "name": "Sea Glass backdrop",
+  "version": "0.1.0",
+  "author": "DKamman",
+  "description": "The dark gradient behind the clear bar, so its white icons read on any wallpaper",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Backdrop.qml" }
+}

@@ -1,0 +1,318 @@
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import Quickshell.Wayland
+import qs.Commons
+import qs.Commons as Commons
+import "dock.js" as Logic
+
+// Pinned apps first, then one group per workspace with that workspace's open
+// apps. The groups are the workspace switcher: the active one is lit, a click
+// on a group goes there, a click on an app goes to its window.
+//
+// The dock stays out on an empty workspace. With windows open it slides away,
+// shows briefly when you switch workspace, and comes back when the pointer
+// touches the bottom edge. Right-click an app to pin or unpin it.
+Item {
+  id: root
+
+  property var shell: null
+  property var manifest: null
+
+  readonly property string lang: String(Commons.I18n.language || "en").split("-")[0]
+  function t(key) { return Logic.text(lang, key) }
+
+  FileView {
+    id: pinFile
+    path: Quickshell.env("HOME") + "/.config/sea-glass/dock.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: root.pins = Logic.parsePins(text())
+  }
+  property var pins: []
+  function togglePin(appId) {
+    var entry = entryFor(appId)
+    pins = Logic.togglePin(pins, entry ? entry.id : appId)
+    pinFile.setText(JSON.stringify({ pinned: pins }, null, 2) + "\n")
+  }
+  function isPinned(appId) {
+    var entry = entryFor(appId)
+    return pins.indexOf(entry ? entry.id : appId) >= 0
+  }
+
+  function entryFor(appId) { return appId ? DesktopEntries.heuristicLookup(appId) : null }
+  function nameFor(appId) {
+    var entry = entryFor(appId)
+    if (entry && entry.name) return entry.name
+    var last = String(appId).split(".").pop()
+    return last.charAt(0).toUpperCase() + last.slice(1)
+  }
+  function iconFor(appId) {
+    var entry = entryFor(appId)
+    var names = [entry ? entry.icon : "", appId, String(appId).toLowerCase()]
+    for (var i = 0; i < names.length; i++) {
+      if (!names[i]) continue
+      if (names[i].charAt(0) === "/") return "file://" + names[i]
+      var path = Quickshell.iconPath(names[i], true)
+      if (path) return path
+    }
+    return Quickshell.iconPath("application-x-executable", true)
+  }
+  function launch(appId) {
+    var entry = entryFor(appId)
+    if (entry) entry.execute()
+  }
+
+  readonly property var windows: Hyprland.toplevels.values.filter(w => w.workspace).map(w => {
+    var ipc = w.lastIpcObject || {}
+    return {
+      appId: String((w.wayland && w.wayland.appId) || ipc["class"] || ""),
+      address: "0x" + String(w.address).replace(/^0x/, ""),
+      ws: w.workspace.id,
+      fullscreen: ipc.fullscreen >= 2,
+      wayland: w.wayland
+    }
+  })
+  readonly property string focusedAddress: Hyprland.activeToplevel ? "0x" + String(Hyprland.activeToplevel.address).replace(/^0x/, "") : ""
+
+  function focusWorkspace(ws) { Hyprland.dispatch('hl.dsp.focus({ workspace = "' + ws + '" })') }
+  function focusApp(addresses) {
+    Hyprland.dispatch('hl.dsp.focus({ window = "address:' + Logic.nextAddress(addresses, focusedAddress) + '" })')
+  }
+  function openPinned(appId) {
+    var entry = entryFor(appId)
+    var open = windows.filter(w => w.appId === appId || (entry && entryFor(w.appId) === entry)).map(w => w.address)
+    if (open.length > 0) focusApp(open)
+    else launch(appId)
+  }
+  function closeWindow(address) {
+    var w = windows.find(w => w.address === address)
+    if (w && w.wayland) w.wayland.close()
+  }
+
+  Variants {
+    model: Quickshell.screens
+
+    delegate: Component {
+      PanelWindow {
+        id: win
+        required property var modelData
+        screen: modelData
+
+        readonly property var monitor: Hyprland.monitorFor(screen)
+        readonly property int workspaceId: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
+        readonly property var here: root.windows.filter(w => w.ws === workspaceId)
+        readonly property bool occupied: here.length > 0
+        readonly property bool fullscreen: here.some(w => w.fullscreen)
+
+        // Compared as text, so the icons are only rebuilt when a group changes.
+        readonly property string groupsKey: JSON.stringify(Logic.groupByWorkspace(root.windows, workspaceId))
+        readonly property var groups: JSON.parse(groupsKey)
+
+        property bool summoned: false
+        readonly property bool hovered: bodyHover.hovered || menuHover.hovered
+        readonly property bool shown: !fullscreen && (!occupied || summoned || hovered)
+        onWorkspaceIdChanged: { menu.visible = false; summoned = true; leave.interval = 1200; leave.restart() }
+        onHoveredChanged: {
+          if (hovered) leave.stop()
+          else { leave.interval = 400; leave.restart() }
+        }
+        Timer { id: leave; onTriggered: { win.summoned = false; menu.visible = false } }
+
+        color: "transparent"
+        WlrLayershell.namespace: "seaglass-dock"
+        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        exclusionMode: ExclusionMode.Ignore
+        anchors { bottom: true; left: true; right: true }
+        implicitHeight: 220
+
+        mask: Region {
+          item: win.shown ? body : edge
+          Region { item: menu.visible ? menu : null }
+        }
+
+        Item {
+          id: edge
+          anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+          height: 4
+          HoverHandler { onHoveredChanged: if (hovered) { win.summoned = true; leave.interval = 1200; leave.restart() } }
+        }
+
+        // ------------------------------------------------------------ parts --
+        component AppIcon: Item {
+          id: tile
+          property string appId: ""
+          property var addresses: []
+          property string tipText: ""
+          signal activated()
+          width: 44; height: 44
+          Rectangle { anchors.fill: parent; radius: 10; color: Qt.rgba(1, 1, 1, tileHover.hovered ? 0.14 : 0) }
+          Image {
+            anchors.centerIn: parent
+            width: 38; height: 38
+            sourceSize: Qt.size(76, 76)
+            source: root.iconFor(tile.appId)
+            asynchronous: true
+          }
+          HoverHandler { id: tileHover; onHoveredChanged: hovered ? win.showTip(tile, tile.tipText) : win.hideTip(tile) }
+          // Takes the click, so the group around it does not also handle it.
+          TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { menu.visible = false; tile.activated() } }
+          TapHandler { acceptedButtons: Qt.RightButton; onTapped: win.openMenu(tile) }
+        }
+        component Label: Text {
+          textFormat: Text.PlainText
+          color: "#ffffff"
+          font.family: "Inter"
+          font.pixelSize: 13
+          font.weight: Font.Medium
+        }
+
+        // ------------------------------------------------------------- dock --
+        Glass {
+          id: body
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: content.implicitWidth + 12
+          height: content.implicitHeight + 12
+          y: win.shown ? win.height - height - 8 : win.height + 2
+          radius: 18
+          Behavior on y { NumberAnimation { duration: Style.duration(450); easing.type: Easing.Bezier; easing.bezierCurve: [0.2, 0.8, 0.2, 1, 1, 1] } }
+          HoverHandler { id: bodyHover }
+
+          Row {
+            id: content
+            x: 6; y: 6
+            spacing: 6
+
+            Row {
+              visible: root.pins.length > 0
+              anchors.verticalCenter: parent.verticalCenter
+              leftPadding: 4; rightPadding: 4
+              spacing: 4
+              Repeater {
+                model: root.pins
+                AppIcon {
+                  required property string modelData
+                  appId: modelData
+                  tipText: root.nameFor(modelData)
+                  onActivated: root.openPinned(modelData)
+                }
+              }
+            }
+
+            Rectangle {
+              visible: root.pins.length > 0 && win.groups.length > 0
+              anchors.verticalCenter: parent.verticalCenter
+              width: 1; height: 36
+              color: Qt.rgba(1, 1, 1, 0.24)
+            }
+
+            Repeater {
+              model: win.groups
+              Rectangle {
+                id: group
+                required property var modelData
+                readonly property bool active: modelData.ws === win.workspaceId
+                width: apps.implicitWidth + 10
+                height: 54
+                radius: 13
+                color: Qt.rgba(1, 1, 1, active ? 0.18 : groupHover.hovered ? 0.11 : 0.05)
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, active ? 0.42 : 0.12)
+                HoverHandler { id: groupHover }
+                TapHandler { onTapped: root.focusWorkspace(group.modelData.ws) }
+
+                Row {
+                  id: apps
+                  x: 5; y: 5
+                  spacing: 4
+                  Label {
+                    width: 20; height: 44
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: group.modelData.label
+                    opacity: group.active ? 1 : 0.7
+                    font.weight: Font.DemiBold
+                  }
+                  Repeater {
+                    model: group.modelData.apps
+                    AppIcon {
+                      required property var modelData
+                      appId: modelData.appId
+                      addresses: modelData.addresses
+                      tipText: root.t("tip").arg(root.nameFor(appId)).arg(group.modelData.label)
+                      onActivated: root.focusApp(addresses)
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // ---------------------------------------------------------- tooltip --
+        property var tipFor: null
+        property string tipText: ""
+        function showTip(item, text) { tipFor = item; tipText = text }
+        function hideTip(item) { if (tipFor === item) tipFor = null }
+        function centerOver(item, width) {
+          var x = item.mapToItem(body.parent, item.width / 2, 0).x - width / 2
+          return Math.round(Math.max(4, Math.min(win.width - width - 4, x)))
+        }
+
+        Glass {
+          id: tip
+          visible: win.tipFor !== null && win.shown && !menu.visible
+          x: win.tipFor ? win.centerOver(win.tipFor, width) : 0
+          y: body.y - height - 8
+          width: tipLabel.implicitWidth + 20
+          height: 26
+          radius: 8
+          glow: 5
+          Label { id: tipLabel; anchors.centerIn: parent; text: win.tipText }
+        }
+
+        // ------------------------------------------------- right-click menu --
+        function openMenu(tile) {
+          menu.appId = tile.appId
+          menu.address = tile.addresses.length > 0 ? tile.addresses[0] : ""
+          menu.x = centerOver(tile, menu.width)
+          menu.visible = true
+        }
+
+        Glass {
+          id: menu
+          property string appId: ""
+          property string address: ""
+          visible: false
+          y: body.y - height - 8
+          width: 190
+          height: items.implicitHeight + 12
+          radius: 10
+          HoverHandler { id: menuHover }
+          Column {
+            id: items
+            x: 6; y: 6
+            width: parent.width - 12
+            component Entry: Rectangle {
+              id: entry
+              property string text: ""
+              signal picked()
+              width: items.width; height: 30
+              radius: 6
+              color: Qt.rgba(1, 1, 1, entryHover.hovered ? 0.18 : 0)
+              Label { x: 10; anchors.verticalCenter: parent.verticalCenter; text: entry.text }
+              HoverHandler { id: entryHover }
+              TapHandler { onTapped: { entry.picked(); menu.visible = false } }
+            }
+            Entry { text: root.t("open"); onPicked: root.launch(menu.appId) }
+            Entry { text: root.t(menu.appId && root.isPinned(menu.appId) ? "unpin" : "pin"); onPicked: root.togglePin(menu.appId) }
+            Entry { visible: menu.address !== ""; text: root.t("close"); onPicked: root.closeWindow(menu.address) }
+          }
+        }
+      }
+    }
+  }
+}

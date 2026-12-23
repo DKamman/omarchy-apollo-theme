@@ -1,0 +1,37 @@
+// node --test tests/dock.test.mjs
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const source = readFileSync(new URL('../plugins/seaglass.dock/dock.js', import.meta.url), 'utf8').replace('.pragma library', '')
+const dock = new Function(source + '; return { groupByWorkspace, nextAddress, parsePins, togglePin }')()
+const win = (appId, address, ws) => ({ appId, address, ws })
+
+test('groups open apps per workspace, one icon per app', () => {
+  const groups = dock.groupByWorkspace([win('foot', 'a', 2), win('firefox', 'b', 1), win('foot', 'c', 2)], 1)
+  assert.deepEqual(groups, [
+    { ws: 1, label: 1, apps: [{ appId: 'firefox', addresses: ['b'] }] },
+    { ws: 2, label: 2, apps: [{ appId: 'foot', addresses: ['a', 'c'] }] },
+  ])
+})
+
+test('shows the active workspace even when it is empty', () => {
+  assert.deepEqual(dock.groupByWorkspace([win('foot', 'a', 1)], 3).map(g => g.ws), [1, 3])
+})
+
+test('a second monitor shows only its own workspaces, numbered from 1', () => {
+  const groups = dock.groupByWorkspace([win('foot', 'a', 1), win('code', 'b', 12)], 11)
+  assert.deepEqual(groups.map(g => [g.ws, g.label]), [[11, 1], [12, 2]])
+})
+
+test('clicking an app again goes to its next window', () => {
+  assert.equal(dock.nextAddress(['a', 'b'], 'x'), 'a')
+  assert.equal(dock.nextAddress(['a', 'b'], 'a'), 'b')
+  assert.equal(dock.nextAddress(['a', 'b'], 'b'), 'a')
+})
+
+test('pins toggle, and a broken pin file means no pins', () => {
+  assert.deepEqual(dock.togglePin(['a'], 'b'), ['a', 'b'])
+  assert.deepEqual(dock.togglePin(['a', 'b'], 'a'), ['b'])
+  assert.deepEqual(dock.parsePins('{oops'), [])
+})
