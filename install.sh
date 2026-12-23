@@ -14,7 +14,8 @@ PLUGIN_DIR="$HOME/.config/omarchy/plugins"
 SHELL_JSON="$HOME/.config/omarchy/shell.json"
 LOOKNFEEL="$HOME/.config/hypr/looknfeel.lua"
 FONT_RULE="$HOME/.config/fontconfig/conf.d/60-sea-glass.conf"
-PINS="$HOME/.config/sea-glass/dock.json"
+GLOW=/usr/local/lib/sea-glass/inset-glow
+HOOK=/etc/pacman.d/hooks/sea-glass.hook
 BACKUP="$HOME/.local/state/sea-glass/backup"
 
 say() { printf '\033[1m==>\033[0m %s\n' "$*"; }
@@ -30,6 +31,8 @@ check() {
   report "theme files" test -f "$THEME_DIR/hyprland.lua"
   report "font Inter" sh -c 'fc-list :family=Inter | grep -q .'
   report "font rule for the shell" test -f "$FONT_RULE"
+  report "inset glow on the launcher and dropdowns" "$GLOW" check
+  report "inset glow returns after updates" test -f "$HOOK"
   for p in $(plugins); do
     report "plugin $p installed" omarchy plugin validate "$PLUGIN_DIR/$p"
     report "plugin $p on screen" sh -c "hyprctl layers | grep -q '${p/./-}'"
@@ -100,10 +103,11 @@ for p in $(plugins); do
   omarchy plugin enable "$p" >/dev/null
 done
 
-if [[ ! -f $PINS ]]; then
-  mkdir -p "$(dirname "$PINS")"
-  { xdg-settings get default-web-browser; xdg-mime query default inode/directory; xdg-mime query default x-scheme-handler/terminal; } 2>/dev/null |
-    sed 's/\.desktop$//' | jq -Rn '{pinned: [inputs | select(. != "")]}' >"$PINS" || true
+# The dock reads its pins from shell.json. Until you pin something they are only
+# in Omarchy's defaults, so write them down once.
+if ! jq -e '.dock.pinned' "$SHELL_JSON" >/dev/null; then
+  mapfile -t pins < <(omarchy dock pinned)
+  (( ${#pins[@]} == 0 )) || omarchy dock pinned "${pins[@]}" >/dev/null
 fi
 
 # The theme makes the "opaque" bar fully clear, so its icons stay white; the
@@ -116,6 +120,17 @@ jq '.bar.background = "opaque"
 cat "$tmp" >"$SHELL_JSON"
 rm "$tmp"
 omarchy dock visibility off >/dev/null
+
+# --------------------------------------------------------------- inset glow --
+# Omarchy draws the launcher, menus and dropdowns itself, so the glow on them
+# is a small addition to its own card component. This is the only system file
+# changed; a pacman hook adds it again after an Omarchy update.
+if ! cmp -s "$REPO/shell/inset-glow" "$GLOW" || ! cmp -s "$REPO/shell/sea-glass.hook" "$HOOK" || ! "$GLOW" check; then
+  say "Adding the inset glow to the launcher and dropdowns (needs sudo)"
+  sudo install -Dm755 "$REPO/shell/inset-glow" "$GLOW" &&
+    sudo install -Dm644 "$REPO/shell/sea-glass.hook" "$HOOK" &&
+    sudo "$GLOW" apply || say "Skipped: the launcher and dropdowns get the glass without the inset glow"
+fi
 
 # -------------------------------------------------------------------- apps --
 # An app lives in apps/<name>/ and brings its own install.sh.

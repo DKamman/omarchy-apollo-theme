@@ -23,9 +23,9 @@ Item {
   readonly property string lang: String(Commons.I18n.language || "en").split("-")[0]
   function t(key) { return Logic.text(lang, key) }
 
+  // The pins are Omarchy's own, so `omarchy dock pin` works on this dock too.
   FileView {
-    id: pinFile
-    path: Quickshell.env("HOME") + "/.config/sea-glass/dock.json"
+    path: Quickshell.env("HOME") + "/.config/omarchy/shell.json"
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
@@ -34,8 +34,9 @@ Item {
   property var pins: []
   function togglePin(appId) {
     var entry = entryFor(appId)
-    pins = Logic.togglePin(pins, entry ? entry.id : appId)
-    pinFile.setText(JSON.stringify({ pinned: pins }, null, 2) + "\n")
+    var id = entry ? entry.id : appId
+    Quickshell.execDetached(["omarchy", "dock", isPinned(appId) ? "unpin" : "pin", id])
+    pins = Logic.togglePin(pins, id)
   }
   function isPinned(appId) {
     var entry = entryFor(appId)
@@ -82,8 +83,10 @@ Item {
     Hyprland.dispatch('hl.dsp.focus({ window = "address:' + Logic.nextAddress(addresses, focusedAddress) + '" })')
   }
   function openPinned(appId) {
-    var entry = entryFor(appId)
-    var open = windows.filter(w => w.appId === appId || (entry && entryFor(w.appId) === entry)).map(w => w.address)
+    var open = windows.filter(w => {
+      var entry = entryFor(w.appId)
+      return Logic.pinClaims(appId, entry ? entry.id : w.appId, entry ? entry.categories : [])
+    }).map(w => w.address)
     if (open.length > 0) focusApp(open)
     else launch(appId)
   }

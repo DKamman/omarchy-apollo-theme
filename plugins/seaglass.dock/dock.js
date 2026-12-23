@@ -31,7 +31,7 @@ function nextAddress(addresses, focused) {
 
 function parsePins(text) {
   try {
-    var pins = JSON.parse(text).pinned
+    var pins = JSON.parse(text).dock.pinned
     return Array.isArray(pins) ? pins.filter(function (p) { return typeof p === "string" && p }) : []
   } catch (e) {
     return []
@@ -40,6 +40,13 @@ function parsePins(text) {
 
 function togglePin(pins, id) {
   return pins.indexOf(id) >= 0 ? pins.filter(function (p) { return p !== id }) : pins.concat(id)
+}
+
+// Omarchy's own Terminal and Browser pins stand for whichever app is the
+// default, so any window of that kind belongs to them.
+var standIns = { "omarchy-terminal": "TerminalEmulator", "omarchy-browser": "WebBrowser" }
+function pinClaims(pin, id, categories) {
+  return pin === id || (standIns[pin] !== undefined && (categories || []).indexOf(standIns[pin]) >= 0)
 }
 
 var strings = {

@@ -16,10 +16,10 @@ Needs Omarchy 4.6.1 or newer (Hyprland 0.57).
 
 ## What you get
 
-- **Glass.** The launcher, menus, bar dropdowns, notifications and terminal are frosted and see-through. Apps such as Firefox stay solid. Every window has a soft white inset glow.
+- **Glass.** The launcher, menus, bar dropdowns, notifications and terminal are frosted and see-through. Apps such as Firefox stay solid. Every window has a soft white inset glow, and so do the launcher, menus and dropdowns.
 - **Windows.** 10px macOS-like corners, no gap at the screen edge, 4px between windows.
 - **Bar.** No background, white icons, and a dark gradient behind it.
-- **Dock.** Pinned apps first, then a group per workspace with its open apps. Click a group to go to that workspace and an app to go to its window. Right-click an app to pin it, unpin it, or close its window. The dock hides when windows are open; touch the bottom edge to bring it back.
+- **Dock.** Pinned apps first, then a group per workspace with its open apps. Click a group to go to that workspace and an app to go to its window. Right-click an app to pin it, unpin it, or close its window. The pins are the ones from Omarchy's own dock. The dock hides when windows are open; touch the bottom edge to bring it back.
 - **Inter** for all UI text. The terminal keeps its own font.
 
 ## Layout
@@ -27,6 +27,7 @@ Needs Omarchy 4.6.1 or newer (Hyprland 0.57).
 | Folder | What is in it |
 | --- | --- |
 | `theme/` | Colors, windows, shell surfaces, terminal, wallpaper |
+| `shell/` | The inset glow for Omarchy's own cards, and the hook that keeps it after updates |
 | `plugins/` | One folder per shell plugin; the installer picks up every folder with a `manifest.json` |
 | `apps/` | For later: one folder per app with its own `install.sh` and `uninstall.sh`, run by the main ones |
 | `fonts/` | The rule that gives the shell, and only the shell, Inter |
@@ -35,5 +36,6 @@ Needs Omarchy 4.6.1 or newer (Hyprland 0.57).
 
 ## Known limits
 
-- Hyprland draws the inset glow on windows only. The dock draws its own. Omarchy's launcher and dropdowns get a light glass rim instead, until they are replaced by plugins of our own.
-- Pinned apps are stored in `~/.config/sea-glass/dock.json`. Pins from Omarchy's own dock are not carried over.
+- Hyprland draws the inset glow on windows only. For the launcher, menus, notifications and dropdowns, the installer adds a small marked block to one Omarchy file, `/usr/share/omarchy/shell/Ui/BorderSurface.qml`. That needs `sudo`. A pacman hook adds it again after an update, other themes don't show it, and `./uninstall.sh` takes it out. If a future Omarchy draws its cards differently, the block is skipped and only the glow is missing.
+- The volume and brightness popup stays nearly solid: Omarchy fixes its opacity.
+- With no gap at the screen edge, the bar dropdowns also sit against the bar and the edge.

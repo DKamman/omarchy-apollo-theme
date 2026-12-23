@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Adds the Sea Glass inset glow to the one component Omarchy's shell draws all
+# its cards with, so the launcher, menus and dropdowns keep every function.
+#
+#   inset-glow apply|remove|check [BorderSurface.qml]
+#
+# install.sh puts this in /usr/local/lib/sea-glass, and a pacman hook runs it
+# after an update replaces the component. The glow only shows with a theme that
+# sets [glass] inset-glow in its shell.toml, and only on cards. When the
+# component no longer looks as expected, it is left alone.
+set -euo pipefail
+
+file=${2:-/usr/share/omarchy/shell/Ui/BorderSurface.qml}
+begin='  // sea-glass begin'
+end='  // sea-glass end'
+
+glow() {
+  cat <<'QML'
+  // sea-glass begin
+  Loader {
+    id: seaGlass
+    readonly property real strength: Number(Commons.Color.shellValues["glass.inset-glow"]) || 0
+    anchors.fill: parent
+    active: strength > 0 && Qt.colorEqual(root.color, Commons.Color.popups.background)
+    sourceComponent: Item {
+      id: seaGlassRings
+      readonly property int depth: Math.min(12, Math.floor(height / 5))
+      Repeater {
+        model: seaGlassRings.depth
+        Rectangle {
+          required property int index
+          anchors.fill: parent
+          anchors.margins: index + 1
+          radius: Math.max(0, root.radius - index - 1)
+          color: "transparent"
+          border.width: 1
+          border.color: Qt.rgba(1, 1, 1, seaGlass.strength * Math.pow(1 - index / seaGlassRings.depth, 2.2))
+        }
+      }
+    }
+  }
+  // sea-glass end
+QML
+}
+
+without() { sed "\|^$begin\$|,\|^$end\$|d" "$file"; }
+
+# Written next to the original and moved over it, so the shell never reads half a file.
+replace() {
+  local new
+  new=$(mktemp "$file.XXXXXX")
+  cat >"$new"
+  chmod --reference="$file" "$new"
+  mv "$new" "$file"
+}
+
+[[ -f $file ]] || { echo "sea-glass: no $file" >&2; exit 1; }
+case ${1:-} in
+  check) grep -qxF "$begin" "$file" ;;
+  remove)
+    if grep -qxF "$begin" "$file"; then without | replace; fi
+    ;;
+  apply)
+    original=$(without)
+    if [[ $(grep -cx '  Loader {' <<<"$original") != 1 ]] ||
+      ! grep -qx 'import qs.Commons' <<<"$original" || ! grep -qx '  id: root' <<<"$original"; then
+      echo "sea-glass: this Omarchy version draws its cards differently; inset glow skipped" >&2
+      exit 1
+    fi
+    while IFS= read -r line; do
+      if [[ $line == '  Loader {' ]]; then glow; fi
+      printf '%s\n' "$line"
+      # Named, because Qt 6.12 has a Color of its own.
+      if [[ $line == 'import qs.Commons' ]]; then printf '%s\n' "$begin" 'import qs.Commons as Commons' "$end"; fi
+    done <<<"$original" | replace
+    ;;
+  *) sed -n '2,5p' "$0"; exit 2 ;;
+esac

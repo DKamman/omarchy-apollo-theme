@@ -58,7 +58,7 @@ hl.config({
 -- below the panels (0.6), so only the panels themselves are frosted.
 hl.layer_rule({
   name = "seaglass-shell",
-  match = { namespace = "^omarchy-(bar|menu|launcher|clipboard|emojis|polkit|notifications|osd)" },
+  match = { namespace = "^omarchy-(bar|keyboard-panel|menu|dock-apps|clipboard|emojis|polkit|notifications|reminders|osd|network-qr|image-selector)$" },
   blur = true,
   blur_popups = true,
   ignore_alpha = 0.4,

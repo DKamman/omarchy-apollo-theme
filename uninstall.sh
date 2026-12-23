@@ -25,6 +25,13 @@ for m in "$REPO"/plugins/*/manifest.json; do
   rm -rf "${PLUGIN_DIR:?}/$p"
 done
 
+GLOW=/usr/local/lib/sea-glass/inset-glow
+if [[ -f $GLOW ]]; then
+  say "Removing the inset glow from Omarchy's shell (needs sudo)"
+  sudo "$GLOW" remove
+  sudo rm -rf /etc/pacman.d/hooks/sea-glass.hook "$(dirname "$GLOW")"
+fi
+
 say "Restoring your settings"
 cp "$SHELL_JSON" "$SHELL_JSON.sea-glass" # in case you changed the bar since
 cat "$BACKUP/shell.json" >"$SHELL_JSON"

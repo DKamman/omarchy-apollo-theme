@@ -2,6 +2,10 @@
 # behind it) and frosted panels. The panels' rim is brighter at the corners, as
 # light catches the edge of real glass.
 
+[glass]
+# The white inset glow on cards; 0 turns it off. Read by shell/inset-glow.
+inset-glow = 0.16
+
 [bar]
 # Alpha companions (where present) range from 0 (invisible) to 1 (opaque).
 background       = "#17363d"

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const source = readFileSync(new URL('../plugins/seaglass.dock/dock.js', import.meta.url), 'utf8').replace('.pragma library', '')
-const dock = new Function(source + '; return { groupByWorkspace, nextAddress, parsePins, togglePin }')()
+const dock = new Function(source + '; return { groupByWorkspace, nextAddress, parsePins, togglePin, pinClaims }')()
 const win = (appId, address, ws) => ({ appId, address, ws })
 
 test('groups open apps per workspace, one icon per app', () => {
@@ -33,5 +33,14 @@ test('clicking an app again goes to its next window', () => {
 test('pins toggle, and a broken pin file means no pins', () => {
   assert.deepEqual(dock.togglePin(['a'], 'b'), ['a', 'b'])
   assert.deepEqual(dock.togglePin(['a', 'b'], 'a'), ['b'])
+  assert.deepEqual(dock.parsePins('{"dock":{"pinned":["a"]}}'), ['a'])
   assert.deepEqual(dock.parsePins('{oops'), [])
+  assert.deepEqual(dock.parsePins('{}'), [])
+})
+
+test("Omarchy's Terminal pin claims any terminal, other pins only their own app", () => {
+  assert.ok(dock.pinClaims('omarchy-terminal', 'foot', ['System', 'TerminalEmulator']))
+  assert.ok(!dock.pinClaims('omarchy-terminal', 'firefox', ['WebBrowser']))
+  assert.ok(dock.pinClaims('firefox', 'firefox', ['WebBrowser']))
+  assert.ok(!dock.pinClaims('firefox', 'chromium', ['WebBrowser']))
 })

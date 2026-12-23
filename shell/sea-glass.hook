@@ -1,0 +1,10 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/share/omarchy/shell/Ui/BorderSurface.qml
+
+[Action]
+Description = Adding the Sea Glass inset glow to the Omarchy shell...
+When = PostTransaction
+Exec = /usr/local/lib/sea-glass/inset-glow apply
