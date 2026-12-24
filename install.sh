@@ -46,7 +46,7 @@ check() {
     report "light for the launcher, dropdowns and dock" test -f "$CARD"
   fi
   report "light on the launcher and dropdowns" "$GLOW" check
-  report "lighter headings, calm hovers, squarer switches" "$TEXT" check
+  report "lighter headings, calm hovers, squarer switches, opening animation" "$TEXT" check
   report "both return after updates" test -f "$HOOK"
   report "icon set" bash "$REPO/icons/install.sh" --check
   for p in $(plugins); do
@@ -174,7 +174,7 @@ omarchy dock visibility off >/dev/null
 # hook does both again after an Omarchy update.
 if ! cmp -s "$REPO/shell/inset-glow" "$GLOW" || ! cmp -s "$REPO/shell/sea-glass.hook" "$HOOK" || ! "$GLOW" check ||
   ! cmp -s "$REPO/shell/soft-text" "$TEXT" || ! "$TEXT" check || ! cmp -s "$REPO/shell/card.frag.qsb" "$CARD"; then
-  say "Adding the light, lighter small headings, calm hovers and squarer switches to Omarchy's shell (needs sudo)"
+  say "Adding the light, lighter small headings, calm hovers, squarer switches and an opening animation to Omarchy's shell (needs sudo)"
   sudo install -Dm644 "$REPO/shell/card.frag.qsb" "$CARD" &&
     sudo install -Dm755 "$REPO/shell/inset-glow" "$GLOW" &&
     sudo install -Dm644 "$REPO/shell/sea-glass.hook" "$HOOK" &&

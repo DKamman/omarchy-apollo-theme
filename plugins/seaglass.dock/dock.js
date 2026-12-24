@@ -50,7 +50,7 @@ function pinClaims(pin, id, categories) {
 }
 
 var strings = {
-  en: { tip: "%1 · workspace %2", empty: "Workspace %1 · empty", pin: "Keep in dock", unpin: "Remove from dock", open: "New window", close: "Close window" },
-  nl: { tip: "%1 · workspace %2", empty: "Workspace %1 · leeg", pin: "Vastzetten in dock", unpin: "Losmaken van dock", open: "Nieuw venster", close: "Venster sluiten" }
+  en: { tip: "%1 · workspace %2", empty: "Workspace %1 · empty", pin: "Keep in dock", unpin: "Remove from dock", apps: "All apps", open: "New window", close: "Close window" },
+  nl: { tip: "%1 · workspace %2", empty: "Workspace %1 · leeg", pin: "Vastzetten in dock", unpin: "Losmaken van dock", apps: "Alle apps", open: "Nieuw venster", close: "Venster sluiten" }
 }
 function text(lang, key) { return (strings[lang] || strings.en)[key] }
