@@ -45,7 +45,7 @@ Item {
     readonly property real radius: pane.radius
     readonly property real light: pane.value("light", 0.24) * pane.strength
     readonly property real reach: pane.value("light-reach", 1)
-    readonly property real topGlow: pane.value("top-glow", 0.14) * pane.strength
+    readonly property real topGlow: pane.value("top-glow", 0) * pane.strength
     readonly property real uneven: pane.value("uneven", 1)
     readonly property real dents: Math.max(0.1, pane.value("dents", 1))
     readonly property real grain: pane.value("grain", 1)

@@ -407,7 +407,7 @@ return{canvas:c,
  card(s,o){use(P.card,c.width,c.height,[0,0,1,1],1,{uScale:s,uUneven:o.uneven,uGrain:o.grain,uPowder:o.powder,uReach:o.reach,fullSize:[c.width,c.height],glow:o.glow,top:o.top})}};
 })();
 const wall=new Image();wall.src=getComputedStyle(document.documentElement).getPropertyValue('--wall').trim().replace(/^url\(["']?|["']?\)$/g,'');
-const O={uneven:1,grain:1,powder:1,reach:1,bend:14,glow:.24,top:.14,r:10,pow:2,shape:true},low=document.createElement('canvas');low.width=W0;low.height=H0;
+const O={uneven:1,grain:1,powder:1,reach:1,bend:14,glow:.24,top:0,r:10,pow:2,shape:true},low=document.createElement('canvas');low.width=W0;low.height=H0;
 // The same shader files as the theme, on the wallpaper.
 function pane(e,term){const d=$('#desk').getBoundingClientRect(),r=e.getBoundingClientRect(),b={x:(r.left-d.left)/k,y:(r.top-d.top)/k,w:e.offsetWidth,h:e.offsetHeight},s=Math.min(3,Math.max(1,devicePixelRatio*k)),w=Math.round(b.w*s),h=Math.round(b.h*s);
  const c=e.querySelector(':scope>canvas')||e.insertBefore(document.createElement('canvas'),e.firstChild),x=(c.width=w,c.height=h,c.getContext('2d')),o={...O,r:parseFloat(getComputedStyle(e).borderTopLeftRadius)};
