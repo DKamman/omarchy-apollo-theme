@@ -21,10 +21,10 @@ float sgLight(vec2 p, vec2 half_, vec3 relief) {
 // the top, so it never reads as a line around the edge.
 float sgTop(vec2 p, vec2 half_, vec3 relief) {
     float along = (p.x + half_.x) / (half_.x * 2.0);
-    float reach = min(half_.y * 1.1, 78.0 * SG_SCALE) * mix(1.0, 0.65, smoothstep(0.0, 0.8, along));
+    float reach = min(half_.y * 1.2, 100.0 * SG_SCALE) * mix(1.0, 0.65, smoothstep(0.0, 0.8, along));
     reach      *= mix(1.0, 0.8 + 0.4 * relief.x, min(SG_UNEVEN, 1.0));
     float fall  = clamp(1.0 - (half_.y - p.y) / reach, 0.0, 1.0);
-    return fall * fall * (0.55 + 0.45 * fall) * exp(-along * along * 3.2);
+    return fall * fall * (0.7 + 0.3 * fall) * exp(-along * along * 3.2);
 }
 
 // Both together. Where the light already falls the glow adds nothing, or the

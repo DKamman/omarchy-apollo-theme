@@ -11,7 +11,7 @@
 light = 0.24
 light-reach = 1.0
 # The faint glow along the top, from the left corner.
-top-glow = 0.19
+top-glow = 0.14
 # How uneven the glass is, the size of its dents, and the matte grain.
 uneven = 1.0
 dents = 1.0

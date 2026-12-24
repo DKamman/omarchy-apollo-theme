@@ -199,10 +199,10 @@ float sgLight(vec2 p, vec2 half_, vec3 relief) {
 // the top, so it never reads as a line around the edge.
 float sgTop(vec2 p, vec2 half_, vec3 relief) {
     float along = (p.x + half_.x) / (half_.x * 2.0);
-    float reach = min(half_.y * 1.1, 78.0 * SG_SCALE) * mix(1.0, 0.65, smoothstep(0.0, 0.8, along));
+    float reach = min(half_.y * 1.2, 100.0 * SG_SCALE) * mix(1.0, 0.65, smoothstep(0.0, 0.8, along));
     reach      *= mix(1.0, 0.8 + 0.4 * relief.x, min(SG_UNEVEN, 1.0));
     float fall  = clamp(1.0 - (half_.y - p.y) / reach, 0.0, 1.0);
-    return fall * fall * (0.55 + 0.45 * fall) * exp(-along * along * 3.2);
+    return fall * fall * (0.7 + 0.3 * fall) * exp(-along * along * 3.2);
 }
 
 // Both together. Where the light already falls the glow adds nothing, or the
@@ -540,7 +540,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape')shut()});
 const MODES={sea:['Zeeglas-shader','Onze eigen shader. Er valt één zacht, gebroken wit licht in vanaf rechtsboven, dat door de golving van het glas licht vervormt. Vanuit de linkerbovenhoek loopt langs de bovenkant een heel lichte gloed naar binnen, voor wat diepte. De matheid komt uit de vervaging, niet uit een witte waas, en het glas heeft geen eigen kleur. In de terminal buigt de achtergrond langs de rand mee; bij launcher, dropdowns en dock kan dat niet, omdat Hyprland hun vorm niet kent.'],frost:['Frost van Hyprland','Hyprlands eigen matglas met een gelijkmatige witte gloed. Hierop val je terug als je de shader in het thema uitzet; de dekking is daar 60%.'],flat:['Gladde blur','Een gewone, gelijkmatige blur, zoals de mockup eerst liet zien.']};
 function setMode(m){if(!Glass)m='flat';mode=m;$('#desk').dataset.glass=m;document.querySelectorAll('[data-g2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g2==m));$('#mnote').textContent=Glass?MODES[m][1]:'Deze browser ondersteunt geen WebGL 2, dus je ziet alleen de gladde blur.';document.querySelectorAll('[data-sea]').forEach(e=>e.hidden=m!='sea');redraw(100)}
 $('#modes').innerHTML=Object.entries(MODES).map(([i,[n]])=>`<button data-g2="${i}" aria-pressed="false">${n}</button>`).join('');
-const S=[['uneven','Oneffenheid',0,200,100,'%',v=>v/100],['grain','Grootte van de deukjes',50,250,100,'%',v=>v/100],['powder','Matte korrel',0,200,100,'%',v=>v/100],['bend','Lichtbreking bij de rand (terminal)',0,40,18,' px',v=>+v],['tint','Dekking van het glas',10,90,46,'%',v=>v/100],['blur','Blur',0,60,30,' px',v=>v+'px'],['glow','Sterkte van het licht',0,60,24,'%',v=>v/100],['reach','Hoe ver het licht komt',40,200,100,'%',v=>v/100],['top','Gloed langs de bovenkant',0,45,19,'%',v=>v/100],['r','Hoeken',0,20,10,' px',v=>v+'px'],['gap','Ruimte tussen vensters',0,16,4,' px',v=>v+'px']];
+const S=[['uneven','Oneffenheid',0,200,100,'%',v=>v/100],['grain','Grootte van de deukjes',50,250,100,'%',v=>v/100],['powder','Matte korrel',0,200,100,'%',v=>v/100],['bend','Lichtbreking bij de rand (terminal)',0,40,18,' px',v=>+v],['tint','Dekking van het glas',10,90,46,'%',v=>v/100],['blur','Blur',0,60,30,' px',v=>v+'px'],['glow','Sterkte van het licht',0,60,24,'%',v=>v/100],['reach','Hoe ver het licht komt',40,200,100,'%',v=>v/100],['top','Gloed langs de bovenkant',0,45,14,'%',v=>v/100],['r','Hoeken',0,20,10,' px',v=>v+'px'],['gap','Ruimte tussen vensters',0,16,4,' px',v=>v+'px']];
 $('#sl').innerHTML=S.map(([i,n,a,b,v,u])=>`<label for="s-${i}" ${["uneven","grain","bend","powder","reach","top"].includes(i)?"data-sea":""}><span>${n}<output id="o-${i}">${v}${u}</output></span><input type="range" id="s-${i}" min="${a}" max="${b}" value="${v}"></label>`).join('');
 for(const[i,,,,,u,f]of S)$('#s-'+i).addEventListener('input',e=>{$('#o-'+i).textContent=e.target.value+u;const v=f(e.target.value);if(i in O)O[i]=parseFloat(v);document.documentElement.style.setProperty('--'+i,i=='glow'?v*.67:v);redraw(50)});
 $('#copy').addEventListener('click',async()=>{const t=S.map(([i,n,,,,u])=>`${n}: ${$('#s-'+i).value}${u}`).join(', ');try{await navigator.clipboard.writeText(t);$('#vals').textContent='Gekopieerd. Plak ze in de chat.'}catch{$('#vals').textContent=t}});
@@ -573,7 +573,7 @@ return{canvas:c,
  body(kind,b,s,o){use(P[kind],c.width,c.height,[b.x/1440,b.y/810,b.w/1440,b.h/810],1,{uScale:s,uUneven:o.uneven,uGrain:o.grain,uPowder:o.powder,uReach:o.reach,uWin:o.glow*2.2,uWinTop:o.top*2.2,uBend:o.bend,noise:.03,brightness:.85,acrylicEnabled:o.shape?1:0,acrylicExtent:[0,0,c.width,c.height],acrylicRadius:o.r*s,acrylicRoundingPower:o.pow,glassRefraction:5*s,glassSize:8*s,glassRoughness:.25,glassPosition:[0,0]})},
  card(s,o){use(P.card,c.width,c.height,[0,0,1,1],1,{uScale:s,uUneven:o.uneven,uGrain:o.grain,uPowder:o.powder,uReach:o.reach,fullSize:[c.width,c.height],glow:o.glow,top:o.top})}};
 })();
-const O={tint:.46,blur:30,glow:.24,r:10,uneven:1,grain:1,bend:18,powder:1,reach:1,top:.19};let mode=Glass?'sea':'flat';
+const O={tint:.46,blur:30,glow:.24,r:10,uneven:1,grain:1,bend:18,powder:1,reach:1,top:.14};let mode=Glass?'sea':'flat';
 const wallImg=new Image();wallImg.src=getComputedStyle(document.documentElement).getPropertyValue('--wall').trim().replace(/^url\(["']?|["']?\)$/g,'');
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},low=mk(1440,810),high=mk(1440,810);
 const boxOf=e=>{const r=e.getBoundingClientRect(),d=$('#desk').getBoundingClientRect();return{x:(r.left-d.left)/k,y:(r.top-d.top)/k,w:r.width/k,h:r.height/k}};
