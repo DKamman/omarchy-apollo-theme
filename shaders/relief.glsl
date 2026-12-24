@@ -37,7 +37,7 @@ vec3 sgRelief(vec2 px) {
     vec3 grain = sgNoise(mat2(0.6, 0.8, -0.8, 0.6) * p / 4.5);
     dent.yz    = dent.yz * mat2(0.8, -0.6, 0.6, 0.8);
     grain.yz   = grain.yz * mat2(0.6, 0.8, -0.8, 0.6);
-    return vec3(0.5 + (swell.x * 0.55 + dent.x * 0.35 + grain.x * 0.1 - 0.5) * SG_UNEVEN,
+    return vec3(clamp(0.5 + (swell.x * 0.55 + dent.x * 0.35 + grain.x * 0.1 - 0.5) * SG_UNEVEN, 0.0, 1.0),
                 (swell.yz * 0.5 + dent.yz * 0.26 + grain.yz * 0.07) * SG_UNEVEN);
 }
 
