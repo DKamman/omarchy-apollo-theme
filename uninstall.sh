@@ -29,6 +29,11 @@ for m in "$REPO"/plugins/*/manifest.json; do
 done
 
 GLOW=/usr/local/lib/sea-glass/inset-glow
+if [[ -f ${GLOW%/*}/lock-face ]]; then
+  say "Going back to Omarchy's own lock screen (needs sudo)"
+  sudo "${GLOW%/*}/lock-face" remove
+  sudo rm -rf "${GLOW%/*}/lock-face" "${GLOW%/*}/lock"
+fi
 if [[ -f $GLOW ]]; then
   say "Removing the light, lighter headings, hovers and switches from Omarchy's shell (needs sudo)"
   sudo "$GLOW" remove

@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Lays our lock screen over Omarchy's own.
+#
+#   lock-face apply|remove|check [LockView.qml]
+#
+# Omarchy's lock keeps doing the locking and the password; this adds one marked block
+# at the end of its view that loads LockFace.qml on top. If that file is missing or
+# does not load, nothing is drawn and Omarchy's own lock screen shows. It only loads
+# with a theme that sets [lock] face = "sea-glass" in its shell.toml. Set it to
+# "omarchy" in ~/.config/omarchy/shell.toml to go back without uninstalling.
+#
+# install.sh puts this in /usr/local/lib/sea-glass, and a pacman hook runs it after
+# an update. When the view no longer looks as expected, it is left alone.
+set -euo pipefail
+
+file=${2:-/usr/share/omarchy/shell/plugins/lock/LockView.qml}
+begin='  // sea-glass begin'
+end='  // sea-glass end'
+
+block() {
+  cat <<'QML'
+  // sea-glass begin
+  Loader {
+    anchors.fill: parent
+    active: Commons.Color.shellValues["lock.face"] === "sea-glass"
+    source: "file:///usr/local/lib/sea-glass/lock/LockFace.qml"
+    onLoaded: { item.lock = root; item.wallpaper = wallpaper }
+  }
+  // sea-glass end
+QML
+}
+
+without() { sed "\|^$begin\$|,\|^$end\$|d" "$file"; }
+
+# Written next to the original and moved over it, so the shell never reads half a file.
+replace() {
+  local new
+  new=$(mktemp "$file.XXXXXX")
+  cat >"$new"
+  chmod --reference="$file" "$new"
+  mv "$new" "$file"
+}
+
+[[ -f $file ]] || { echo "sea-glass: no $file" >&2; exit 1; }
+case ${1:-} in
+  check) grep -qxF "$begin" "$file" ;;
+  remove)
+    if grep -qxF "$begin" "$file"; then without | replace; fi
+    ;;
+  apply)
+    original=$(without)
+    # Everything the block and LockFace.qml lean on.
+    for need in 'import qs.Commons as Commons' '  id: root' '      id: wallpaper' '  property string passwordText: ""' \
+      '  property bool authenticatingPassword: false' '  property string failureMessage: ""' '  property int failedAttempts: 0'; do
+      if ! grep -qxF "$need" <<<"$original"; then
+        echo "sea-glass: this Omarchy version draws its lock screen differently; Omarchy's own stays" >&2
+        if grep -qxF "$begin" "$file"; then replace <<<"$original"; fi
+        exit 1
+      fi
+    done
+    [[ $(tail -n 1 <<<"$original") == '}' ]] || { echo "sea-glass: unexpected end of $file" >&2; exit 1; }
+    { head -n -1 <<<"$original"; block; echo '}'; } | replace
+    ;;
+  *) sed -n '2,4p' "$0"; exit 2 ;;
+esac

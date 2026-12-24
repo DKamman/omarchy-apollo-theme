@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "seaglass.unlock",
+  "name": "Sea Glass unlock",
+  "version": "0.1.0",
+  "author": "DKamman",
+  "description": "After unlocking, the windows of the workspace you were on open again",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Unlock.qml" }
+}

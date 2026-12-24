@@ -244,6 +244,10 @@ accent           = "#7fd8c8"
 # through idle, typing/authenticating, and wrong-password states.
 # border-alpha applies to all three border states (they are mutually
 # exclusive in time).
+# face lays our lock screen over it (shell/lock-face); "omarchy" shows Omarchy's own.
+face             = "sea-glass"
+# How its clock is written: "h:mm" for a 12-hour clock.
+clock            = "HH:mm"
 background       = "#121415"
 background-alpha = 0.46
 text             = "#ffffff"

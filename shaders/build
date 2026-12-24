@@ -3,10 +3,11 @@
 #
 #   shaders/build hyprland <scale> <shell.toml>...   the shader Hyprland loads, on
 #                                                    stdout; later files win
-#   shaders/build card                               shell/card.frag.qsb (needs Qt's qsb)
+#   shaders/build card                               shell/card.frag.qsb and
+#                                                    shell/lock/pane.frag.qsb (needs Qt's qsb)
 #
-# install.sh runs the first. Run the second after changing card.frag, light.glsl
-# or relief.glsl, and commit the result: Omarchy does not come with qsb.
+# install.sh runs the first. Run the second after changing card.frag, pane.frag,
+# light.glsl or relief.glsl, and commit the result: Omarchy does not come with qsb.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -40,9 +41,10 @@ case ${1:-} in
   card)
     qsb=$(command -v qsb || echo /usr/lib/qt6/bin/qsb)
     tmp=$(mktemp -d)
-    join card.frag >"$tmp/card.frag"
+    for f in card pane; do join $f.frag >"$tmp/$f.frag"; done
     "$qsb" --glsl "300 es,330" -o "$here/../shell/card.frag.qsb" "$tmp/card.frag"
+    "$qsb" --glsl "300 es,330" -o "$here/../shell/lock/pane.frag.qsb" "$tmp/pane.frag"
     rm -r "$tmp"
     ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
 esac

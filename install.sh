@@ -18,6 +18,8 @@ LOOKNFEEL="$HOME/.config/hypr/looknfeel.lua"
 FONT_RULE="$HOME/.config/fontconfig/conf.d/60-sea-glass.conf"
 GLOW=/usr/local/lib/sea-glass/inset-glow
 TEXT=/usr/local/lib/sea-glass/soft-text
+LOCK=/usr/local/lib/sea-glass/lock-face
+FACE=/usr/local/lib/sea-glass/lock
 HOOK=/etc/pacman.d/hooks/sea-glass.hook
 CARD=/usr/local/lib/sea-glass/card.frag.qsb
 SHADER="$HOME/.config/hypr/shaders/acrylicfinish.frag"
@@ -47,10 +49,13 @@ check() {
   fi
   report "light on the launcher and dropdowns" "$GLOW" check
   report "lighter headings, calm hovers, squarer switches" "$TEXT" check
-  report "both return after updates" test -f "$HOOK"
+  report "lock screen" "$LOCK" check
+  report "lock screen files" diff -rq "$REPO/shell/lock" "$FACE"
+  report "all return after updates" cmp -s "$REPO/shell/sea-glass.hook" "$HOOK"
   report "icon set" bash "$REPO/icons/install.sh" --check
   for p in $(plugins); do
     report "plugin $p installed" omarchy plugin validate "$PLUGIN_DIR/$p"
+    [[ $p != seaglass.unlock ]] || continue # only on screen behind the lock
     report "plugin $p on screen" sh -c "hyprctl layers | grep -q '${p/./-}'"
   done
   echo; echo "Hyprland config errors:"; hyprctl configerrors
@@ -165,6 +170,18 @@ jq '.bar.background = "opaque"
 cat "$tmp" >"$SHELL_JSON"
 rm "$tmp"
 omarchy dock visibility off >/dev/null
+
+# ------------------------------------------------------------- lock screen --
+# Before Omarchy's shell is touched for anything else, and on its own, because a lock
+# screen has to work: these files only draw, over Omarchy's own lock, which stays.
+if ! diff -rq "$REPO/shell/lock" "$FACE" >/dev/null 2>&1 || ! cmp -s "$REPO/shell/lock-face" "$LOCK" || ! "$LOCK" check; then
+  say "Adding our lock screen on top of Omarchy's own (needs sudo)"
+  sudo rm -rf "$FACE" &&
+    sudo install -d "$FACE" &&
+    sudo install -m644 "$REPO"/shell/lock/* "$FACE/" &&
+    sudo install -Dm755 "$REPO/shell/lock-face" "$LOCK" &&
+    sudo "$LOCK" apply || say "Skipped: you keep Omarchy's own lock screen"
+fi
 
 # ------------------------------------------------------- Omarchy's own shell --
 # Omarchy draws the launcher, menus and dropdowns itself, so the light on them

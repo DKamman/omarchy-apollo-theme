@@ -23,6 +23,8 @@ cd omarchy-sea-glass-theme
 - **Bar.** No background, white icons, and a dark gradient behind it.
 - **Dock.** Pinned apps first, then a group per workspace with its open apps. Click a group to go to that workspace and an app to go to its window. Right-click an app to pin it, unpin it, or close its window. The pins are the ones from Omarchy's own dock. The dock hides when windows are open; touch the bottom edge to bring it back.
 - **Icons.** Our own drawings for the file manager, browser and terminal; other apps keep Omarchy's icons, in this theme's colors. See `icons/`.
+- **Lock screen.** Date and a large clock at the top, you and the password field at the bottom, over the sharp wallpaper. A picture in `~/.face` takes the place of your initial. Omarchy's own lock still does the locking and checks the password; ours only draws over it.
+- **After unlocking**, the windows of the workspace you were on open again with Omarchy's own opening animation.
 - **Inter** for all UI text. The terminal keeps its own font.
 
 ## Layout
@@ -30,6 +32,7 @@ cd omarchy-sea-glass-theme
 | Folder | What is in it |
 | --- | --- |
 | `theme/` | Colors, windows, shell surfaces, terminal, wallpaper |
+| `shell/lock/` | What the lock screen looks like; `shell/lock-face` lays it over Omarchy's |
 | `shell/` | The light on Omarchy's own cards, lighter small headings, calm hovers, squarer switches, and the hook that keeps them after updates |
 | `plugins/` | One folder per shell plugin; the installer picks up every folder with a `manifest.json` |
 | `shaders/` | The glass itself. See its README |
@@ -37,9 +40,23 @@ cd omarchy-sea-glass-theme
 | `icons/` | The app icons and the script that draws them. See its README |
 | `fonts/` | The rule that gives the shell, and only the shell, Inter |
 | `design/mockup.html` | Clickable mockup; open it in a browser |
-| `tests/` | `node --test tests/dock.test.mjs` |
+| `design/lock.html` | The same for the lock screen and the unlock animation |
+| `tests/` | `node --test tests/*.test.mjs` |
+
+## The lock screen, and how to get Omarchy's back
+
+Put this in `~/.config/omarchy/shell.toml` to see Omarchy's own lock screen again; it works at once:
+
+```toml
+[lock]
+face = "omarchy"
+```
+
+The installer adds one marked block to `/usr/share/omarchy/shell/plugins/lock/LockView.qml` that loads ours on top. If ours does not load, or another theme is active, or an update of Omarchy changes its lock screen, you see Omarchy's own and can unlock as always. If the shell itself crashes while locked, Hyprland keeps the screen shut. Omarchy's way back in is then `omarchy restart shell` from a TTY (Ctrl+Alt+F3), which locks again with a password field.
 
 ## Known limits
+
+- Hyprland opens a window with its animation only when the window is new. After unlocking, `plugins/seaglass.unlock` therefore shows a still of each window opening over the wallpaper, and then makes way for the real windows. The bar appears at the end. Windows that may not be captured, such as password managers, may show black or appear only at the end. With animations off, on a video wallpaper, or if you unlock within about a second, there is no animation.
 
 - The glass is our own shader, loaded in place of one of Hyprland's. That way in is not documented, so an update of Hyprland can break it. `./install.sh --glass frost` goes back to Hyprland's own frosted glass, and `--glass own` returns to ours. To try other values, see `[glass]` in `theme/shell.toml`.
 - The launcher, menus, notifications and dropdowns are Omarchy's. For the light on them, the installer adds a small marked block to `/usr/share/omarchy/shell/Ui/BorderSurface.qml`. That needs `sudo`. A pacman hook adds it again after an update, other themes don't show it, and `./uninstall.sh` takes it out. If a future Omarchy draws its cards differently, the block is skipped and only the light is missing.

@@ -102,6 +102,13 @@ hl.layer_rule({
   ignore_alpha = 0.2,
 })
 
+-- The wallpaper that windows open on after unlocking; the plugin fades it itself.
+hl.layer_rule({
+  name = "seaglass-unlock",
+  match = { namespace = "^seaglass-unlock$" },
+  no_anim = true,
+})
+
 hl.curve("seaglassSlide", { type = "bezier", points = { { 0.25, 0.9 }, { 0.3, 1 } } })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "seaglassSlide", style = "slide" })
 
