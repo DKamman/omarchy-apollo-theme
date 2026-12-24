@@ -109,6 +109,15 @@ hl.layer_rule({
   no_anim = true,
 })
 
+-- Omarchy turns every compositor animation off for these. A fade lets them close like
+-- the dropdowns do; the opening is in shell/soft-text.
+hl.layer_rule({
+  name = "seaglass-close",
+  match = { namespace = "^omarchy-(menu|dock-apps|clipboard|emojis|reminders)$" },
+  no_anim = false,
+  animation = "fade",
+})
+
 hl.curve("seaglassSlide", { type = "bezier", points = { { 0.25, 0.9 }, { 0.3, 1 } } })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "seaglassSlide", style = "slide" })
 

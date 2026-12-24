@@ -7,9 +7,10 @@ import qs.Commons
 import qs.Commons as Commons
 import "dock.js" as Logic
 
-// Pinned apps first, then one group per workspace with that workspace's open
-// apps. The groups are the workspace switcher: the active one is lit, a click
-// on a group goes there, a click on an app goes to its window.
+// A button for every app and the pinned apps first, then one group per workspace
+// with that workspace's open apps. The groups are the workspace switcher: the
+// active one is lit, a click on a group goes there, a click on an app goes to its
+// window.
 //
 // The dock stays out on an empty workspace. With windows open it slides away,
 // shows briefly when you switch workspace, and comes back when the pointer
@@ -64,6 +65,8 @@ Item {
     }
     return Quickshell.iconPath("application-x-executable", true)
   }
+  // Omarchy's own app grid. It lives in Omarchy's dock, which runs on while hidden.
+  function openApps() { Quickshell.execDetached(["omarchy-shell", "omarchy.dock", "apps"]) }
   function launch(appId) {
     var entry = entryFor(appId)
     if (entry) entry.execute()
@@ -153,10 +156,12 @@ Item {
           property string appId: ""
           property var addresses: []
           property string tipText: ""
+          property alias source: image.source
           signal activated()
           width: 44; height: 44
           Rectangle { anchors.fill: parent; radius: 10; color: tileHover.hovered ? root.hoverFill : "transparent" }
           Image {
+            id: image
             anchors.centerIn: parent
             width: 38; height: 38
             sourceSize: Qt.size(76, 76)
@@ -166,7 +171,7 @@ Item {
           HoverHandler { id: tileHover; onHoveredChanged: hovered ? win.showTip(tile, tile.tipText) : win.hideTip(tile) }
           // Takes the click, so the group around it does not also handle it.
           TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { menu.visible = false; tile.activated() } }
-          TapHandler { acceptedButtons: Qt.RightButton; onTapped: win.openMenu(tile) }
+          TapHandler { acceptedButtons: Qt.RightButton; onTapped: if (tile.appId) win.openMenu(tile) }
         }
         component Label: Text {
           textFormat: Text.PlainText
@@ -193,10 +198,24 @@ Item {
             spacing: 6
 
             Row {
-              visible: root.pins.length > 0
               anchors.verticalCenter: parent.verticalCenter
               leftPadding: 4; rightPadding: 4
               spacing: 4
+              // The way to every app. The icon is ours; another icon set may not have it.
+              AppIcon {
+                id: allApps
+                readonly property string drawing: Quickshell.iconPath("sea-glass-launcher", true)
+                source: drawing
+                tipText: root.t("apps")
+                onActivated: root.openApps()
+                Grid {
+                  visible: !allApps.drawing
+                  anchors.centerIn: parent
+                  columns: 3
+                  spacing: 4
+                  Repeater { model: 9; Rectangle { width: 7; height: 7; radius: 2; color: "#ffffff" } }
+                }
+              }
               Repeater {
                 model: root.pins
                 AppIcon {
@@ -209,7 +228,7 @@ Item {
             }
 
             Rectangle {
-              visible: root.pins.length > 0 && win.groups.length > 0
+              visible: win.groups.length > 0
               anchors.verticalCenter: parent.verticalCenter
               width: 1; height: 36
               color: Qt.rgba(1, 1, 1, 0.24)

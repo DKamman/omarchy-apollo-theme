@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lets a theme choose four things Omarchy's shell fixes in its code.
+# Lets a theme choose five things Omarchy's shell fixes in its code.
 #
 # [glass] soft-text: how grey the small headings in panels are. They are a fixed
 # 1.4 to 1.55 times darker than the text, too dark on glass above a white page.
@@ -9,6 +9,8 @@
 # height. Omarchy makes them pills on a theme with round corners.
 # [glass] button-radius: the corners of buttons and rows in the dropdowns, in pixels.
 # Omarchy gives them the corners of a window.
+# [glass] open-animation: how long the launcher, app grid, clipboard and emoji take to
+# open, in milliseconds. Omarchy shows them at once.
 #
 #   soft-text apply|remove|check [shell directory]
 #
@@ -79,12 +81,56 @@ edit() {
 
 found() { grep -rl --include='*.qml' "$@" "$shell/Ui" "$shell/plugins/panels" "$shell/plugins/agents" 2>/dev/null || true; }
 
+# The window all of Omarchy's overlays use. They grow and fade in like its dropdowns.
+overlay=$shell/Ui/OverlayWindow.qml
+shown='value: window.contentRevealed ? 1 : 0'
+our_shown='value: window.contentRevealed ? window.seaGlassShown : 0'
+begin='  // sea-glass begin'
+end='  // sea-glass end'
+opening() {
+  cat <<'QML'
+  // sea-glass begin
+  property real seaGlassShown: 1
+  onContentRevealedChanged: {
+    var time = Number(Commons.Color.shellValues["glass.open-animation"]) || 0
+    seaGlassRun.stop()
+    seaGlassShown = 1
+    // Without the keyboard it is a volume popup or the like.
+    if (!contentRevealed || time <= 0 || shownKeyboardFocus !== WlrKeyboardFocus.Exclusive) return
+    // Only the card grows; the dim layer around it has to keep covering the screen.
+    for (var i = 0; i < contentItem.children.length; i++) {
+      var card = contentItem.children[i]
+      if ("borderSpec" in card) card.scale = Qt.binding(function() { return 0.97 + 0.03 * window.seaGlassShown })
+    }
+    seaGlassRun.duration = Commons.Style.duration(time)
+    seaGlassShown = 0
+    seaGlassRun.start()
+  }
+  NumberAnimation {
+    id: seaGlassRun
+    target: window; property: "seaGlassShown"; to: 1
+    easing.type: Easing.Bezier
+    easing.bezierCurve: Commons.Style.easeOut
+  }
+  // sea-glass end
+QML
+}
+# Fits: the lines it hangs on are there, and nobody handles this signal already.
+opens() {
+  [[ -f $overlay ]] && grep -qF "$shown" "$overlay" && grep -qx '  id: window' "$overlay" &&
+    grep -qx 'import qs.Commons as Commons' "$overlay" && ! grep -qF 'onContentRevealedChanged' "$overlay"
+}
+
 case ${1:-} in
   # A new Omarchy without these headings has nothing to change, and that is fine.
-  check) [[ -z $(unswapped) && -z $(corners "$corner") && -z $(found -E "$shade" | while IFS= read -r file; do grep -lx 'import qs.Commons as Commons' "$file" || true; done) ]] ;;
+  check) ! opens && [[ -z $(unswapped) && -z $(corners "$corner") && -z $(found -E "$shade" | while IFS= read -r file; do grep -lx 'import qs.Commons as Commons' "$file" || true; done) ]] ;;
   remove)
     swaps | while IFS=$'\t' read -r file from to; do swap "$file" "$to" "$from"; done
     corners "$our_corner" "$corner"
+    if grep -qsxF "$begin" "$overlay"; then
+      edit "\\|^$begin\$|,\\|^$end\$|d" "$overlay"
+      swap Ui/OverlayWindow.qml "$our_shown" "$shown"
+    fi
     found -F "$ours" | while IFS= read -r file; do
       edit 's/Number\(Commons\.Color\.shellValues\["glass\.soft-text"\]\) \|\| //g' "$file"
     done
@@ -92,10 +138,17 @@ case ${1:-} in
   apply)
     swaps | while IFS=$'\t' read -r file from to; do swap "$file" "$from" "$to"; done
     corners "$corner" "$our_corner"
+    if opens; then
+      block=$(mktemp)
+      opening >"$block"
+      edit "/^  id: window\$/r $block" "$overlay"
+      rm "$block"
+      swap Ui/OverlayWindow.qml "$shown" "$our_shown"
+    fi
     found -E "$shade" | while IFS= read -r file; do
       grep -qx 'import qs.Commons as Commons' "$file" || continue
       edit "s/$shade/Qt.darker(\\1, $ours\\4)/g" "$file"
     done
     ;;
-  *) sed -n '2,15p' "$0"; exit 2 ;;
+  *) sed -n '2,17p' "$0"; exit 2 ;;
 esac
