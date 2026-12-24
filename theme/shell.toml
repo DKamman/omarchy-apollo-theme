@@ -24,6 +24,9 @@ shadow = 0.28
 # How round switches and sliders are, as a share of their height: 0.5 is a pill.
 # Read by shell/soft-text.
 control-radius = 0.27
+# The corners of buttons and rows in the dropdowns, in pixels. Windows and cards have
+# 10. Read by shell/soft-text.
+button-radius = 6
 # A plain white rim on cards instead, used when light is 0. Read by shell/inset-glow.
 inset-glow = 0.16
 # The fill under the pointer: a flat grey rather than white, so the glass hardly
