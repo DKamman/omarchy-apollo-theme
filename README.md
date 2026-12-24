@@ -18,7 +18,7 @@ cd omarchy-sea-glass-theme
 
 ## What you get
 
-- **Glass.** The launcher, menus, bar dropdowns, notifications and terminal are frosted and see-through. Apps such as Firefox stay solid. One soft off-white light falls in from the top right, with a faint glow along the top from the left corner. Windows, the launcher and dropdowns cast a soft dark shadow; notifications do not, because Omarchy cuts them off right at the card.
+- **Glass.** The launcher, menus, bar dropdowns, notifications and terminal are frosted and see-through. Apps such as Firefox stay solid. One soft off-white light falls in from the top right. Windows, the launcher and dropdowns cast a soft dark shadow; notifications do not, because Omarchy cuts them off right at the card.
 - **Windows.** 10px macOS-like corners, no gap at the screen edge, 4px between windows.
 - **Bar.** No background, white icons, and a dark gradient behind it.
 - **Dock.** A button for all apps, then your pinned apps, then a group per workspace with its open apps. Click a group to go to that workspace and an app to go to its window. Right-click an app to pin it, unpin it, or close its window. The pins are the ones from Omarchy's own dock. The dock hides when windows are open; touch the bottom edge to bring it back.
