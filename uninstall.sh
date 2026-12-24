@@ -18,6 +18,9 @@ for app in "$REPO"/apps/*/uninstall.sh; do
   [[ -f $app ]] && bash "$app"
 done
 
+say "Restoring your icons"
+bash "$REPO/icons/uninstall.sh" || true
+
 say "Removing the plugins"
 for m in "$REPO"/plugins/*/manifest.json; do
   p=$(basename "$(dirname "$m")")

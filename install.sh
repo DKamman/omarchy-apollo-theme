@@ -48,6 +48,7 @@ check() {
   report "light on the launcher and dropdowns" "$GLOW" check
   report "lighter headings, calm hovers, squarer switches" "$TEXT" check
   report "both return after updates" test -f "$HOOK"
+  report "icon set" bash "$REPO/icons/install.sh" --check
   for p in $(plugins); do
     report "plugin $p installed" omarchy plugin validate "$PLUGIN_DIR/$p"
     report "plugin $p on screen" sh -c "hyprctl layers | grep -q '${p/./-}'"
@@ -189,6 +190,11 @@ for app in "$REPO"/apps/*/install.sh; do
   say "Installing $(basename "$(dirname "$app")")"
   bash "$app"
 done
+
+# ------------------------------------------------------------------- icons --
+# Before the theme is set, which draws the icons in its colors.
+say "Installing the icons"
+bash "$REPO/icons/install.sh" || say "Skipped: the apps keep the icons they had"
 
 # ------------------------------------------------------------------- apply --
 say "Applying"
