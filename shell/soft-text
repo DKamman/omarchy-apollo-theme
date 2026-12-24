@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lets a theme choose three things Omarchy's shell fixes in its code.
+# Lets a theme choose four things Omarchy's shell fixes in its code.
 #
 # [glass] soft-text: how grey the small headings in panels are. They are a fixed
 # 1.4 to 1.55 times darker than the text, too dark on glass above a white page.
@@ -7,6 +7,8 @@
 # hovered text gets too, so it cannot be a calm grey without greying that text.
 # [glass] control-radius: how round switches and sliders are, as a share of their
 # height. Omarchy makes them pills on a theme with round corners.
+# [glass] button-radius: the corners of buttons and rows in the dropdowns, in pixels.
+# Omarchy gives them the corners of a window.
 #
 #   soft-text apply|remove|check [shell directory]
 #
@@ -26,13 +28,24 @@ our_fill='return Commons.Color.shellValues["glass.hover-fill"] ? Qt.color(Common
 
 round='(Number(Commons.Color.shellValues["glass.control-radius"]) || 0.5)'
 
+corner='Style.cornerRadius'
+our_corner='Math.min(Style.cornerRadius, Number(Commons.Color.shellValues["glass.button-radius"]) || Style.cornerRadius)'
+# Files whose corners belong to buttons and rows. With a number, only the lines
+# indented that far: the others in that file are the corners of a card.
+buttons='
+  Ui/Button.qml Ui/HeroButton.qml Ui/PanelActionButton.qml Ui/PanelHero.qml Ui/CursorSurface.qml
+  Ui/Toggle.qml Ui/TextField.qml Ui/NumberField.qml Ui/PopupMenuRow.qml
+  Ui/Dropdown.qml:6 Ui/SearchableDropdown.qml:6 Ui/MultiSelect.qml:6 Ui/MultiSelect.qml:16
+  plugins/panels/network/Panel.qml plugins/panels/clock/Panel.qml plugins/panels/weather/Panel.qml'
+
 # File, what Omarchy has, what it becomes. Plain text, all on one line.
 swaps() {
   printf '%s\t%s\t%s\n' \
     "$style" "{ $fill" "{ $our_fill" \
     Ui/ToggleSwitch.qml 'radius: root.rounded ? height / 2 : 0' "radius: root.rounded ? height * $round : 0" \
     Ui/PanelSlider.qml 'radius: height / 2' "radius: height * $round" \
-    Ui/PanelSlider.qml 'radius: root.knobSize / 2' "radius: root.knobSize * $round"
+    Ui/PanelSlider.qml 'radius: root.knobSize / 2' "radius: root.knobSize * $round" \
+    plugins/bar/widgets/Tray.qml "radius: Math.max(2, $corner)" "radius: Math.max(2, $our_corner)"
 }
 swap() {
   local file=$shell/$1 text
@@ -42,6 +55,16 @@ swap() {
   printf '%s' "${text//"$2"/"$3"}" >"$file.new"
   chmod --reference="$file" "$file.new"
   mv "$file.new" "$file"
+}
+corners() { # from, to
+  local entry file indent line
+  for entry in $buttons; do
+    file=$shell/${entry%:*} indent=' *'
+    if [[ $entry == *:* ]]; then indent=" {${entry#*:}}"; fi
+    line="^($indent)radius: $(sed 's/[][().*|]/\\&/g' <<<"$1")\$"
+    [[ -f $file ]] && grep -qE "$line" "$file" && grep -qx 'import qs.Commons as Commons' "$file" || continue
+    if [[ -n ${2:-} ]]; then edit "s/$line/\\1radius: $2/" "$file"; else echo "$file"; fi
+  done
 }
 unswapped() { swaps | while IFS=$'\t' read -r file from _; do if grep -qsF "$from" "$shell/$file"; then echo "$file"; fi; done; }
 
@@ -58,19 +81,21 @@ found() { grep -rl --include='*.qml' "$@" "$shell/Ui" "$shell/plugins/panels" "$
 
 case ${1:-} in
   # A new Omarchy without these headings has nothing to change, and that is fine.
-  check) [[ -z $(unswapped) && -z $(found -E "$shade" | while IFS= read -r file; do grep -lx 'import qs.Commons as Commons' "$file" || true; done) ]] ;;
+  check) [[ -z $(unswapped) && -z $(corners "$corner") && -z $(found -E "$shade" | while IFS= read -r file; do grep -lx 'import qs.Commons as Commons' "$file" || true; done) ]] ;;
   remove)
     swaps | while IFS=$'\t' read -r file from to; do swap "$file" "$to" "$from"; done
+    corners "$our_corner" "$corner"
     found -F "$ours" | while IFS= read -r file; do
       edit 's/Number\(Commons\.Color\.shellValues\["glass\.soft-text"\]\) \|\| //g' "$file"
     done
     ;;
   apply)
     swaps | while IFS=$'\t' read -r file from to; do swap "$file" "$from" "$to"; done
+    corners "$corner" "$our_corner"
     found -E "$shade" | while IFS= read -r file; do
       grep -qx 'import qs.Commons as Commons' "$file" || continue
       edit "s/$shade/Qt.darker(\\1, $ours\\4)/g" "$file"
     done
     ;;
-  *) sed -n '2,13p' "$0"; exit 2 ;;
+  *) sed -n '2,15p' "$0"; exit 2 ;;
 esac
