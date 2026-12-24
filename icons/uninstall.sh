@@ -9,4 +9,4 @@ if [[ $(omarchy icons current --id) == sea-glass ]]; then
   omarchy icons set "$previous" || omarchy icons set papercraft
 fi
 rm -rf "${HOME:?}/.config/omarchy/icons/sea-glass"
-rm -f "${HOME:?}/.config/sea-glass/icons" "${BACKUP:?}"
+rm -f "${BACKUP:?}"

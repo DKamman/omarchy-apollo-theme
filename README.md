@@ -34,7 +34,7 @@ cd omarchy-sea-glass-theme
 | `plugins/` | One folder per shell plugin; the installer picks up every folder with a `manifest.json` |
 | `shaders/` | The glass itself. See its README |
 | `apps/` | For later: one folder per app with its own `install.sh` and `uninstall.sh`, run by the main ones |
-| `icons/` | The app icons, in three styles, and the script that draws them. See its README |
+| `icons/` | The app icons and the script that draws them. See its README |
 | `fonts/` | The rule that gives the shell, and only the shell, Inter |
 | `design/mockup.html` | Clickable mockup; open it in a browser |
 | `tests/` | `node --test tests/dock.test.mjs` |

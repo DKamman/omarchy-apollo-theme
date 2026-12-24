@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Install or update the Sea Glass icon set and put it in use. The main install.sh
-# runs this; run it on its own to try another style.
+# runs this.
 #
-#   icons/install.sh [tile|loose|glass]    without a style: the one in use, or tile
-#   icons/install.sh --check               change nothing; report what is in place
+#   icons/install.sh           install or update
+#   icons/install.sh --check   change nothing; report what is in place
 #
 # Omarchy has icon sets of its own (`omarchy icons`): a folder of drawings, each
 # named after the Icon= of the app it is for. The dock, launcher and
@@ -12,7 +12,6 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SETS="${HOME:?}/.config/omarchy/icons"
-CHOICE="$HOME/.config/sea-glass/icons"
 BACKUP="$HOME/.local/state/sea-glass/backup/icons"
 PAPERCRAFT="${OMARCHY_PATH:-/usr/share/omarchy}/icons/papercraft"
 
@@ -20,8 +19,6 @@ if [[ ${1:-} == --check ]]; then
   [[ $(omarchy icons current --id) == sea-glass && -f $SETS/sea-glass/omarchy-browser.svg ]]
   exit
 fi
-style=${1:-$(cat "$CHOICE" 2>/dev/null || echo tile)}
-[[ $style =~ ^[a-z]+$ && -f $HERE/$style/files.svg ]] || { echo "error: no icon style $style" >&2; exit 1; }
 [[ -d $PAPERCRAFT ]] || { echo "error: this Omarchy has no icon sets" >&2; exit 1; }
 
 # The set you had, for uninstall.sh. Never our own.
@@ -30,8 +27,7 @@ if [[ ! -f $BACKUP && $current != sea-glass ]]; then
   mkdir -p "${BACKUP%/*}"
   echo "$current" >"$BACKUP"
 fi
-mkdir -p "${CHOICE%/*}" "$SETS"
-echo "$style" >"$CHOICE"
+mkdir -p "$SETS"
 
 # Built beside the old set and swapped in whole.
 new=$(mktemp -d "$HOME/.config/omarchy/.sea-glass-icons.XXXXXX")
@@ -53,7 +49,7 @@ use() {
   shift
   for name in "$@"; do
     [[ $name =~ ^[A-Za-z0-9._-]+$ ]] || continue
-    cp "$HERE/$style/$drawing.svg" "$new/$name.svg"
+    cp "$HERE/drawings/$drawing.svg" "$new/$name.svg"
   done
 }
 

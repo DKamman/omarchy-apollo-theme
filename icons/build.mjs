@@ -4,14 +4,13 @@
 // Every icon is flat shapes stacked on each other. The depth comes from the same
 // three things everywhere: a gradient lit from the top right, a thin off-white
 // rim on that side, and a soft shadow to the bottom left. So a new app only
-// needs its shapes and colors; add it to `icons` below, once per style.
+// needs its shapes and colors; add it to `icons` below.
 //
 // Only paths and linear gradients are used. Omarchy's shell draws icons with Qt,
 // which leaves out or approximates SVG filters, masks and clip paths.
 import fs from 'node:fs'
 import path from 'node:path'
 
-const here = import.meta.dirname
 let defs
 
 // ---------------------------------------------------------------- shapes --
@@ -47,10 +46,6 @@ const rim = (d, [x, y, w, h], alpha, width = 6) => `<path d="${d}" fill="none" s
 const TILE = [36, 36, 440, 440]
 const tile = (colors, body) =>
   plane(roundRect(TILE, 104), colors, TILE) + rim(roundRect(shrink(TILE, 4), 100), TILE, .7, 8) + body
-const glassTile = body =>
-  shadow(roundRect(TILE, 104), .8) +
-  `<path d="${roundRect(TILE, 104)}" fill="${gradient([[0, '#f6faf8', .42], [1, '#aebfc0', .2]], 400, 36, 110, 476)}"/>` +
-  rim(roundRect(shrink(TILE, 4), 100), TILE, .85, 8) + body
 
 const folder = ({ back, paper, front }) => {
   const sheet = [104, 172, 304, 190], cover = [48, 226, 416, 196]
@@ -74,44 +69,19 @@ const prompt = ({ chevron, cursor }) => {
     `<path d="${d}" fill="none" stroke="${lit(colors, box)}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>`
   return line('M150 178L236 256L150 334', chevron, [128, 156, 130, 200]) + line('M286 336H366', cursor, [264, 314, 124, 44])
 }
-const screen = (colors, body) => {
-  const box = [48, 82, 416, 348]
-  return plane(roundRect(box, 60), colors, box) + rim(roundRect(shrink(box, 3), 57), box, .6) + body
-}
-
 // ----------------------------------------------------------------- icons --
-const WHITE = ['#ffffff', '#cfdedd'], SLATE = ['#56646a', '#141b1e']
+// A colored tile per app with an off-white symbol on it.
 const icons = {
-  // A colored tile per app with an off-white symbol on it.
-  tile: {
-    files: () => tile(['#8cc6df', '#2a6a90'], scaled(.7, 261, folder({
-      back: ['#c4e1ec', '#8dbdd2'], paper: ['#ffffff', '#e8ecea'], front: ['#fbfaf5', '#cfe0e6'] }))),
-    browser: () => tile(['#9fdcc6', '#24776a'], scaled(.78, 256, globe({
-      sphere: ['#cfeadd', '#86bfae'], middle: ['#e6f4ec', '#aad5c6'], near: ['#fffef9', '#d9ece4'], lines: '#24776a', alpha: .5 }))),
-    terminal: () => tile(SLATE, prompt({ chevron: WHITE, cursor: ['#a8ecdc', '#4fb09d'] })),
-  },
-  // The object itself, without a tile.
-  loose: {
-    files: () => folder({ back: ['#5fa3c4', '#235a7c'], paper: ['#ffffff', '#dde5e4'], front: ['#a6d7ea', '#3c86ab'] }),
-    browser: () => globe({ sphere: ['#5fb39d', '#1c6258'], middle: ['#8fd3bd', '#2f8a79'], near: ['#c9eedf', '#5bb39d'], lines: '#114a43', alpha: .42 }),
-    terminal: () => screen(SLATE, prompt({ chevron: ['#c2f3e6', '#58b9a6'], cursor: WHITE })),
-  },
-  // A see-through tile; the wallpaper gives the color.
-  glass: {
-    files: () => glassTile(scaled(.7, 261, folder({
-      back: ['#a9bcbe', '#7d9295'], paper: ['#dfe7e6', '#b9c8c8'], front: ['#ffffff', '#d3dddb'] }))),
-    browser: () => glassTile(scaled(.78, 256, globe({
-      sphere: ['#b4c5c6', '#7d9295'], middle: ['#dbe4e3', '#a9babb'], near: ['#ffffff', '#d6dfdd'], lines: '#4a6064', alpha: .5 }))),
-    terminal: () => glassTile(prompt({ chevron: ['#ffffff', '#d6dfdd'], cursor: ['#dfe7e6', '#a9babb'] })),
-  },
+  files: () => tile(['#8cc6df', '#2a6a90'], scaled(.7, 261, folder({
+    back: ['#c4e1ec', '#8dbdd2'], paper: ['#ffffff', '#e8ecea'], front: ['#fbfaf5', '#cfe0e6'] }))),
+  browser: () => tile(['#9fdcc6', '#24776a'], scaled(.78, 256, globe({
+    sphere: ['#cfeadd', '#86bfae'], middle: ['#e6f4ec', '#aad5c6'], near: ['#fffef9', '#d9ece4'], lines: '#24776a', alpha: .5 }))),
+  terminal: () => tile(['#56646a', '#141b1e'], prompt({ chevron: ['#ffffff', '#cfdedd'], cursor: ['#a8ecdc', '#4fb09d'] })),
 }
 
-for (const [style, set] of Object.entries(icons)) {
-  fs.mkdirSync(path.join(here, style), { recursive: true })
-  for (const [name, draw] of Object.entries(set)) {
-    defs = []
-    const body = draw()
-    fs.writeFileSync(path.join(here, style, `${name}.svg`),
-      `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">\n<defs>\n${defs.join('\n')}\n</defs>\n${body}\n</svg>\n`)
-  }
+for (const [name, draw] of Object.entries(icons)) {
+  defs = []
+  const body = draw()
+  fs.writeFileSync(path.join(import.meta.dirname, 'drawings', `${name}.svg`),
+    `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">\n<defs>\n${defs.join('\n')}\n</defs>\n${body}\n</svg>\n`)
 }
