@@ -1,10 +1,28 @@
 # Sea Glass shell surfaces: a clear bar (seaglass.backdrop draws the gradient
-# behind it) and frosted panels. The panels' rim is brighter at the corners, as
-# light catches the edge of real glass.
+# behind it) and frosted panels. The panels' rim is brightest at the top right,
+# where the light falls in.
 
 [glass]
-# The white inset glow on cards; 0 turns it off. Read by shell/inset-glow.
+# The light on the glass. To try other values, put a [glass] section with only
+# those in ~/.config/omarchy/shell.toml: cards follow at once, the terminal after
+# ./install.sh. That file also survives an update of this theme.
+#
+# How strong the light from the top right is, and how far it gets.
+light = 0.24
+light-reach = 1.0
+# The faint glow along the top.
+top-glow = 0.19
+# How uneven the glass is, the size of its dents, and the matte grain.
+uneven = 1.0
+dents = 1.0
+grain = 1.0
+# How far the rim of the terminal bends what is behind it, in pixels.
+bend = 18
+# A plain white rim on cards instead, used when light is 0. Read by shell/inset-glow.
 inset-glow = 0.16
+# The fill under the pointer: a flat grey rather than white, so the glass hardly
+# shows through it. The first two digits are its opacity. Read by shell/soft-text.
+hover-fill = "#4d6c7274"
 # How much darker than the text small headings are: 1 is as bright, and Omarchy's
 # own 1.4 is hard to read on glass above a white page. Read by shell/soft-text.
 soft-text = 1.1
@@ -46,7 +64,7 @@ normal-border-alpha = 0.4
 
 # Hover-cursor: mouse hover and the panel keyboard cursor.
 hover-cursor-color        = "#ffffff"
-hover-cursor-fill-alpha   = 0.08
+hover-cursor-fill-alpha   = 0.06
 hover-cursor-border       = "#ffffff"
 hover-cursor-border-width = 1
 hover-cursor-border-alpha = 0.25
@@ -132,9 +150,9 @@ base-size = 12
 # widths accept one CSS-style scalar/list: N, "Y X", "T X B", or "T R B L";
 # individual border-width-top/right/bottom/left keys override the list.
 background       = "#121415"
-background-alpha = 0.6
+background-alpha = 0.46
 text             = "#ffffff"
-border           = "rgba(ffffff80) rgba(ffffff1f) rgba(ffffff4d) 45deg"
+border           = "rgba(fff6e86b) rgba(fff6e821) rgba(ffffff12) 135deg"
 border-alpha     = 1.0
 border-width     = 1
 
@@ -142,18 +160,18 @@ border-width     = 1
 # Hover tooltips across the bar, panels, and buttons. background-alpha of
 # 0.97 mirrors the legacy hard-coded tooltip opacity.
 background       = "#121415"
-background-alpha = 0.6
+background-alpha = 0.46
 text             = "#ffffff"
 border           = "#ffffff"
 border-alpha     = 0.16
 
 [notifications]
 background       = "#121415"
-background-alpha = 0.6
+background-alpha = 0.46
 text             = "#ffffff"
 # Conventionally matches the Hyprland active-window border. Border accepts
 # either a solid color or the full active-border gradient.
-border           = "rgba(ffffff80) rgba(ffffff1f) rgba(ffffff4d) 45deg"
+border           = "rgba(fff6e86b) rgba(fff6e821) rgba(ffffff12) 135deg"
 border-alpha     = 1.0
 border-width     = 1
 countdown        = "#7fd8c8"
@@ -164,34 +182,34 @@ countdown        = "#7fd8c8"
 # dim layer behind the card; background is the card itself. Defaults
 # mirror [menu] with the card at 0.95 to preserve the legacy translucency.
 background       = "#121415"
-background-alpha = 0.6
+background-alpha = 0.46
 text                      = "#ffffff"
-border           = "rgba(ffffff80) rgba(ffffff1f) rgba(ffffff4d) 45deg"
+border           = "rgba(fff6e86b) rgba(fff6e821) rgba(ffffff12) 135deg"
 border-alpha     = 1.0
 scrim                     = "#04141a"
 scrim-alpha               = 0.25
-selected-background       = "#ffffff"
-selected-background-alpha = 0.14
+selected-background       = "#6c7274"
+selected-background-alpha = 0.3
 selected-text    = "#ffffff"
 selected-border           = "hyprland.active-border-foreground"
-selected-border-alpha = 0.0
+selected-border-alpha = 0.07
 
 [menu]
 # Cards, rows, and selected-row treatment. Alpha companions (where present)
 # go from 0 (invisible) to 1 (opaque). scrim is the full-screen dim layer
 # behind the card. Clipboard and emojis inherit these tokens.
 background       = "#121415"
-background-alpha = 0.6
+background-alpha = 0.46
 text                      = "#ffffff"
-border           = "rgba(ffffff80) rgba(ffffff1f) rgba(ffffff4d) 45deg"
+border           = "rgba(fff6e86b) rgba(fff6e821) rgba(ffffff12) 135deg"
 border-alpha     = 1.0
 scrim                     = "#04141a"
 scrim-alpha               = 0.25
-selected-background       = "#ffffff"
-selected-background-alpha = 0.14
+selected-background       = "#6c7274"
+selected-background-alpha = 0.3
 selected-text    = "#ffffff"
 selected-border           = "hyprland.active-border-foreground"
-selected-border-alpha = 0.0
+selected-border-alpha = 0.07
 
 [polkit]
 # Polkit authentication prompt (sudo/password dialogs). scrim is the
@@ -200,10 +218,10 @@ selected-border-alpha = 0.0
 # authentication fails. border-alpha applies to both border and
 # border-error (the two states are mutually exclusive in time).
 background       = "#121415"
-background-alpha = 0.6
+background-alpha = 0.46
 text             = "#ffffff"
 text-error       = "#f0897f"
-border           = "rgba(ffffff80) rgba(ffffff1f) rgba(ffffff4d) 45deg"
+border           = "rgba(fff6e86b) rgba(fff6e821) rgba(ffffff12) 135deg"
 border-error     = "#f0897f"
 border-alpha     = 1.0
 scrim            = "#04141a"
@@ -218,7 +236,7 @@ accent           = "#7fd8c8"
 # border-alpha applies to all three border states (they are mutually
 # exclusive in time).
 background       = "#121415"
-background-alpha = 0.6
+background-alpha = 0.46
 text             = "#ffffff"
 placeholder      = "#a9c4c5"
 text-error       = "#f0897f"

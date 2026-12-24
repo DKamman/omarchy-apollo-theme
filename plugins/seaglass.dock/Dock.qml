@@ -23,6 +23,9 @@ Item {
   readonly property string lang: String(Commons.I18n.language || "en").split("-")[0]
   function t(key) { return Logic.text(lang, key) }
 
+  // The same calm grey the panels use, see [glass] in the theme's shell.toml.
+  readonly property color hoverFill: Commons.Color.shellValues["glass.hover-fill"] || Style.hoverFill
+
   // The pins are Omarchy's own, so `omarchy dock pin` works on this dock too.
   FileView {
     path: Quickshell.env("HOME") + "/.config/omarchy/shell.json"
@@ -152,7 +155,7 @@ Item {
           property string tipText: ""
           signal activated()
           width: 44; height: 44
-          Rectangle { anchors.fill: parent; radius: 10; color: Qt.rgba(1, 1, 1, tileHover.hovered ? 0.14 : 0) }
+          Rectangle { anchors.fill: parent; radius: 10; color: tileHover.hovered ? root.hoverFill : "transparent" }
           Image {
             anchors.centerIn: parent
             width: 38; height: 38
@@ -221,7 +224,7 @@ Item {
                 width: apps.implicitWidth + 10
                 height: 54
                 radius: 13
-                color: Qt.rgba(1, 1, 1, active ? 0.18 : groupHover.hovered ? 0.11 : 0.05)
+                color: active ? Qt.rgba(1, 1, 1, 0.18) : groupHover.hovered ? root.hoverFill : Qt.rgba(1, 1, 1, 0.05)
                 border.width: 1
                 border.color: Qt.rgba(1, 1, 1, active ? 0.42 : 0.12)
                 HoverHandler { id: groupHover }
@@ -273,7 +276,6 @@ Item {
           width: tipLabel.implicitWidth + 20
           height: 26
           radius: 8
-          glow: 5
           Label { id: tipLabel; anchors.centerIn: parent; text: win.tipText }
         }
 
@@ -305,7 +307,7 @@ Item {
               signal picked()
               width: items.width; height: 30
               radius: 6
-              color: Qt.rgba(1, 1, 1, entryHover.hovered ? 0.18 : 0)
+              color: entryHover.hovered ? root.hoverFill : "transparent"
               Label { x: 10; anchors.verticalCenter: parent.verticalCenter; text: entry.text }
               HoverHandler { id: entryHover }
               TapHandler { onTapped: { entry.picked(); menu.visible = false } }

@@ -1,20 +1,37 @@
 #!/usr/bin/env bash
-# Lets a theme choose how grey the small headings in Omarchy's panels are. They
-# are a fixed 1.4 to 1.55 times darker than the text, too dark on see-through
-# glass above a white page.
+# Lets a theme choose two shades Omarchy's shell fixes in its code.
+#
+# [glass] soft-text: how grey the small headings in panels are. They are a fixed
+# 1.4 to 1.55 times darker than the text, too dark on glass above a white page.
+# [glass] hover-fill: the fill under the pointer. Omarchy takes it from the color
+# hovered text gets too, so it cannot be a calm grey without greying that text.
 #
 #   soft-text apply|remove|check [shell directory]
 #
 # install.sh puts this in /usr/local/lib/sea-glass, and a pacman hook runs it
-# after an update. Without [glass] soft-text in a theme's shell.toml, every
-# heading keeps Omarchy's own shade.
+# after an update. A theme without these settings looks as Omarchy made it.
 set -euo pipefail
 
 shell=${2:-/usr/share/omarchy/shell}
 ours='Number(Commons.Color.shellValues["glass.soft-text"]) || '
 shade='Qt\.darker\((([A-Za-z]+\.)*(foreground|contentForeground)), (1\.[45]5?)\)'
 
+style=$shell/Commons/Style.qml
+fill='return Util.alpha(hoverStateColor(foreground, accent, urgent), hoverFillAlpha)'
+our_fill='return Commons.Color.shellValues["glass.hover-fill"] ? Qt.color(Commons.Color.shellValues["glass.hover-fill"]) : Util.alpha(hoverStateColor(foreground, accent, urgent), hoverFillAlpha)'
+
 [[ -d $shell/Ui ]] || { echo "sea-glass: no $shell/Ui" >&2; exit 1; }
+
+# Replaces a piece of plain text in Style.qml, if it is there.
+swap() {
+  local text
+  text=$(cat "$style" 2>/dev/null; printf x)
+  [[ $text == *"$1"* ]] || return 0
+  text=${text%x}
+  printf '%s' "${text/"$1"/"$2"}" >"$style.new"
+  chmod --reference="$style" "$style.new"
+  mv "$style.new" "$style"
+}
 
 # Written next to the original and moved over it, so the shell never reads half a file.
 edit() {
@@ -29,17 +46,19 @@ found() { grep -rl --include='*.qml' "$@" "$shell/Ui" "$shell/plugins/panels" "$
 
 case ${1:-} in
   # A new Omarchy without these headings has nothing to change, and that is fine.
-  check) [[ -z $(found -E "$shade" | while IFS= read -r file; do grep -lx 'import qs.Commons as Commons' "$file" || true; done) ]] ;;
+  check) ! grep -qF "{ $fill" "$style" 2>/dev/null && [[ -z $(found -E "$shade" | while IFS= read -r file; do grep -lx 'import qs.Commons as Commons' "$file" || true; done) ]] ;;
   remove)
+    swap "$our_fill" "$fill"
     found -F "$ours" | while IFS= read -r file; do
       edit 's/Number\(Commons\.Color\.shellValues\["glass\.soft-text"\]\) \|\| //g' "$file"
     done
     ;;
   apply)
+    swap "{ $fill" "{ $our_fill"
     found -E "$shade" | while IFS= read -r file; do
       grep -qx 'import qs.Commons as Commons' "$file" || continue
       edit "s/$shade/Qt.darker(\\1, $ours\\4)/g" "$file"
     done
     ;;
-  *) sed -n '2,6p' "$0"; exit 2 ;;
+  *) sed -n '2,11p' "$0"; exit 2 ;;
 esac

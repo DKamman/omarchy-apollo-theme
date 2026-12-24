@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Adds the Sea Glass inset glow to the one component Omarchy's shell draws all
+# Adds the light on the glass to the one component Omarchy's shell draws all
 # its cards with, so the launcher, menus and dropdowns keep every function.
 #
 #   inset-glow apply|remove|check [BorderSurface.qml]
 #
 # install.sh puts this in /usr/local/lib/sea-glass, and a pacman hook runs it
-# after an update replaces the component. The glow only shows with a theme that
-# sets [glass] inset-glow in its shell.toml, and only on cards. When the
-# component no longer looks as expected, it is left alone.
+# after an update replaces the component. It only shows with a theme that sets
+# [glass] light or inset-glow in its shell.toml, and only on cards. light is the
+# shader; inset-glow is a plain white rim, for when the shader is off or fails.
+# When the component no longer looks as expected, it is left alone.
 set -euo pipefail
 
 file=${2:-/usr/share/omarchy/shell/Ui/BorderSurface.qml}
@@ -19,14 +20,38 @@ glow() {
   // sea-glass begin
   Loader {
     id: seaGlass
-    readonly property real strength: Number(Commons.Color.shellValues["glass.inset-glow"]) || 0
+    readonly property var values: Commons.Color.shellValues
+    readonly property real light: Number(values["glass.light"]) || 0
+    readonly property real strength: Number(values["glass.inset-glow"]) || 0
+    property bool failed: false
+    function value(key, fallback) { var n = Number(values["glass." + key]); return values["glass." + key] === undefined || isNaN(n) ? fallback : n }
     anchors.fill: parent
-    active: strength > 0 && Qt.colorEqual(root.color, Commons.Color.popups.background)
-    sourceComponent: Item {
-      id: seaGlassRings
+    active: (light > 0 || strength > 0) && Qt.colorEqual(root.color, Commons.Color.popups.background)
+    sourceComponent: light > 0 && !failed ? seaGlassLight : seaGlassRings
+  }
+  Component {
+    id: seaGlassLight
+    ShaderEffect {
+      readonly property real density: Screen.devicePixelRatio
+      readonly property size size: Qt.size(width, height)
+      readonly property real radius: root.radius
+      readonly property real light: seaGlass.light
+      readonly property real reach: seaGlass.value("light-reach", 1)
+      readonly property real topGlow: seaGlass.value("top-glow", 0)
+      readonly property real uneven: seaGlass.value("uneven", 1)
+      readonly property real dents: Math.max(0.1, seaGlass.value("dents", 1))
+      readonly property real grain: seaGlass.value("grain", 1)
+      fragmentShader: "file:///usr/local/lib/sea-glass/card.frag.qsb"
+      onStatusChanged: if (status === ShaderEffect.Error) Qt.callLater(function() { seaGlass.failed = true })
+    }
+  }
+  Component {
+    id: seaGlassRings
+    Item {
+      id: rings
       readonly property int depth: Math.min(12, Math.floor(height / 5))
       Repeater {
-        model: seaGlassRings.depth
+        model: rings.depth
         Rectangle {
           required property int index
           anchors.fill: parent
@@ -34,7 +59,7 @@ glow() {
           radius: Math.max(0, root.radius - index - 1)
           color: "transparent"
           border.width: 1
-          border.color: Qt.rgba(1, 1, 1, seaGlass.strength * Math.pow(1 - index / seaGlassRings.depth, 2.2))
+          border.color: Qt.rgba(1, 1, 1, seaGlass.strength * Math.pow(1 - index / rings.depth, 2.2))
         }
       }
     }

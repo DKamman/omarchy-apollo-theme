@@ -13,8 +13,6 @@ uniform int   acrylicEnabled; // 0 for the shell's panels: Hyprland does not kno
 uniform vec4  acrylicExtent;
 uniform float acrylicRadius;
 uniform float acrylicRoundingPower;
-uniform float acrylicRefraction;
-uniform float acrylicBulb;
 uniform float noise;
 uniform float brightness;
 
@@ -28,6 +26,12 @@ uniform int targetTF;
 
 //@relief
 //@light
+#ifndef SG_BEND
+#define SG_BEND 18.0         // how far the rim bends what is behind it
+#endif
+#ifndef SG_UP
+#define SG_UP 1.0            // -1 where gl_FragCoord counts down from the top
+#endif
 #ifndef SG_DEPTH
 #define SG_DEPTH 1.5        // saturation of the background
 #endif
@@ -49,15 +53,16 @@ void main() {
     if (acrylicEnabled != 0) {
         vec2  halfSize = acrylicExtent.zw * 0.5;
         vec2  p        = gl_FragCoord.xy - acrylicExtent.xy - halfSize;
-        float bulb     = max(acrylicBulb, 1.0);
+        float bulb     = 26.0 * SG_SCALE;
         float depth    = -sgBox(p, halfSize, acrylicRadius, max(acrylicRoundingPower, 1.0));
         relief         = sgRelief((p + halfSize) / SG_SCALE);
         bend           = relief.yz * 30.0;
         edge           = 1.0 - smoothstep(0.0, bulb * (0.55 + 0.9 * relief.x), depth);
-        light          = sgLit(p, halfSize, relief, SG_WINDOW_LIGHT, SG_WINDOW_TOP);
+        // The light wants y up.
+        light          = sgLit(p * vec2(1.0, SG_UP), halfSize, relief, SG_WINDOW_LIGHT, SG_WINDOW_TOP);
         px             = (p + halfSize) / SG_SCALE;
         // Glass is rounded off at its rim, and shows what lies further inward there.
-        bend -= sgOutward(p, halfSize, bulb) * edge * edge * acrylicRefraction / SG_SCALE * (0.4 + 1.2 * relief.x);
+        bend -= sgOutward(p, halfSize, bulb) * edge * edge * SG_BEND * (0.4 + 1.2 * relief.x);
     }
 
     vec2 stepX = dFdx(v_texcoord) * SG_SCALE, stepY = dFdy(v_texcoord) * SG_SCALE;

@@ -2,8 +2,10 @@
 # Install or update everything in this repo: the theme, the shell plugins, the
 # UI font, and later the apps. Safe to run again.
 #
-#   ./install.sh           install or update
-#   ./install.sh --check   change nothing; report what is and isn't in place
+#   ./install.sh                 install or update
+#   ./install.sh --glass frost   the same, with Hyprland's own frosted glass
+#   ./install.sh --glass own     back to our own glass shader (the default)
+#   ./install.sh --check         change nothing; report what is and isn't in place
 #
 # The first run saves the settings it changes; ./uninstall.sh restores them.
 set -euo pipefail
@@ -17,12 +19,17 @@ FONT_RULE="$HOME/.config/fontconfig/conf.d/60-sea-glass.conf"
 GLOW=/usr/local/lib/sea-glass/inset-glow
 TEXT=/usr/local/lib/sea-glass/soft-text
 HOOK=/etc/pacman.d/hooks/sea-glass.hook
+CARD=/usr/local/lib/sea-glass/card.frag.qsb
+SHADER="$HOME/.config/hypr/shaders/acrylicfinish.frag"
+CHOICE="$HOME/.config/sea-glass/glass"
 BACKUP="$HOME/.local/state/sea-glass/backup"
 
 say() { printf '\033[1m==>\033[0m %s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
 hyprland_version() { hyprctl version -j | jq -r .version; }
+glass() { cat "$CHOICE" 2>/dev/null || echo own; }
+our_shader() { grep -qs '^// sea-glass:' "$SHADER"; }
 plugins() { for m in "$REPO"/plugins/*/manifest.json; do basename "$(dirname "$m")"; done; }
 
 check() {
@@ -32,8 +39,15 @@ check() {
   report "theme files" test -f "$THEME_DIR/hyprland.lua"
   report "font Inter" sh -c 'fc-list :family=Inter | grep -q .'
   report "font rule for the shell" test -f "$FONT_RULE"
-  report "inset glow on the launcher and dropdowns" "$GLOW" check
-  report "inset glow returns after updates" test -f "$HOOK"
+  echo "Glass: $(glass)"
+  if [[ $(glass) == own ]]; then
+    report "glass shader for Hyprland" our_shader
+    report "Hyprland uses it" sh -c "hyprctl getoption decoration:blur:variant | grep -q acrylic"
+    report "light for the launcher, dropdowns and dock" test -f "$CARD"
+  fi
+  report "light on the launcher and dropdowns" "$GLOW" check
+  report "lighter headings and calm hovers" "$TEXT" check
+  report "both return after updates" test -f "$HOOK"
   for p in $(plugins); do
     report "plugin $p installed" omarchy plugin validate "$PLUGIN_DIR/$p"
     report "plugin $p on screen" sh -c "hyprctl layers | grep -q '${p/./-}'"
@@ -47,7 +61,12 @@ check() {
 case ${1:-} in
   "") ;;
   --check) check; exit ;;
-  -h | --help) sed -n '2,8p' "$0"; exit ;;
+  --glass)
+    [[ ${2:-} == own || ${2:-} == frost ]] || die "--glass takes own or frost"
+    mkdir -p "$(dirname "$CHOICE")"
+    echo "$2" >"$CHOICE"
+    ;;
+  -h | --help) sed -n '2,10p' "$0"; exit ;;
   *) die "unknown option: $1" ;;
 esac
 
@@ -87,6 +106,30 @@ say "Installing the theme"
 mkdir -p "$THEME_DIR"
 cp -r "$REPO"/theme/. "$THEME_DIR/"
 
+# Hyprland loads a file in this folder instead of its built-in shader of the same
+# name. It is not documented, so --glass frost goes back to what Hyprland has.
+if [[ $(glass) == own && -f $SHADER ]] && ! our_shader; then
+  say "You have your own $SHADER, so the glass is Hyprland's frost"
+  own=false
+elif [[ $(glass) == own ]]; then
+  own=true
+  mkdir -p "$(dirname "$SHADER")"
+  scale=$(hyprctl monitors -j | jq -r 'map(.scale) | max // 1')
+  tomls=("$THEME_DIR/shell.toml")
+  [[ ! -f $HOME/.config/omarchy/shell.toml ]] || tomls+=("$HOME/.config/omarchy/shell.toml")
+  "$REPO/shaders/build" hyprland "$scale" "${tomls[@]}" >"$SHADER.new"
+  mv "$SHADER.new" "$SHADER"
+else
+  own=false
+  if our_shader; then rm "$SHADER"; fi
+fi
+if [[ $own == false ]]; then
+  # Frost lets white pages through as they are, so it needs a denser glass.
+  sed -i 's/^local own_glass = true$/local own_glass = false/' "$THEME_DIR/hyprland.lua"
+  sed -i -E 's/^light = .*/light = 0/; s/^(background-alpha = )0\.46$/\10.6/' "$THEME_DIR/shell.toml"
+  sed -i 's/^alpha=0\.52$/alpha=0.66/' "$THEME_DIR/foot.ini"
+fi
+
 # Your own looknfeel.lua loads after the theme and would win.
 if [[ -f $LOOKNFEEL ]]; then
   sed -i -E 's/^(\s*)((gaps_in|gaps_out|border_size|rounding|rounding_power)\s*=.*)$/\1-- seaglass: \2/' "$LOOKNFEEL"
@@ -122,19 +165,20 @@ cat "$tmp" >"$SHELL_JSON"
 rm "$tmp"
 omarchy dock visibility off >/dev/null
 
-# --------------------------------------------------------------- inset glow --
-# Omarchy draws the launcher, menus and dropdowns itself, so the glow on them
-# is a small addition to its own card component, and the shade of small headings
-# a small edit where it is fixed. No other system files are changed; a pacman
+# ------------------------------------------------------- Omarchy's own shell --
+# Omarchy draws the launcher, menus and dropdowns itself, so the light on them
+# is a small addition to its own card component. The shade of small headings and
+# of hovered buttons is a small edit where it is fixed. No other system files are changed; a pacman
 # hook does both again after an Omarchy update.
 if ! cmp -s "$REPO/shell/inset-glow" "$GLOW" || ! cmp -s "$REPO/shell/sea-glass.hook" "$HOOK" || ! "$GLOW" check ||
-  ! cmp -s "$REPO/shell/soft-text" "$TEXT" || ! "$TEXT" check; then
-  say "Adding the inset glow and lighter small headings to Omarchy's shell (needs sudo)"
-  sudo install -Dm755 "$REPO/shell/inset-glow" "$GLOW" &&
+  ! cmp -s "$REPO/shell/soft-text" "$TEXT" || ! "$TEXT" check || ! cmp -s "$REPO/shell/card.frag.qsb" "$CARD"; then
+  say "Adding the light, lighter small headings and calm hovers to Omarchy's shell (needs sudo)"
+  sudo install -Dm644 "$REPO/shell/card.frag.qsb" "$CARD" &&
+    sudo install -Dm755 "$REPO/shell/inset-glow" "$GLOW" &&
     sudo install -Dm644 "$REPO/shell/sea-glass.hook" "$HOOK" &&
-    sudo "$GLOW" apply || say "Skipped: the launcher and dropdowns get the glass without the inset glow"
+    sudo "$GLOW" apply || say "Skipped: the launcher, dropdowns and dock get the glass without the light"
   sudo install -Dm755 "$REPO/shell/soft-text" "$TEXT" && sudo "$TEXT" apply ||
-    say "Skipped: small headings keep Omarchy's own grey"
+    say "Skipped: small headings and hovers stay as Omarchy made them"
 fi
 
 # -------------------------------------------------------------------- apps --
@@ -148,6 +192,7 @@ done
 # ------------------------------------------------------------------- apply --
 say "Applying"
 omarchy theme set "Sea Glass"
+hyprctl reloadshaders >/dev/null || true
 omarchy restart shell >/dev/null
 say "Done. Log out and in once, so the launcher and menus pick up Inter."
 say "Check the result with ./install.sh --check"

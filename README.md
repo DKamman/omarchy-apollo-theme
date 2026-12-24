@@ -18,7 +18,7 @@ cd omarchy-sea-glass-theme
 
 ## What you get
 
-- **Glass.** The launcher, menus, bar dropdowns, notifications and terminal are frosted and see-through. Apps such as Firefox stay solid. Every window has a soft white inset glow, and so do the launcher, menus and dropdowns.
+- **Glass.** The launcher, menus, bar dropdowns, notifications and terminal are frosted and see-through. Apps such as Firefox stay solid. One soft off-white light falls in from the top right, with a faint glow along the top.
 - **Windows.** 10px macOS-like corners, no gap at the screen edge, 4px between windows.
 - **Bar.** No background, white icons, and a dark gradient behind it.
 - **Dock.** Pinned apps first, then a group per workspace with its open apps. Click a group to go to that workspace and an app to go to its window. Right-click an app to pin it, unpin it, or close its window. The pins are the ones from Omarchy's own dock. The dock hides when windows are open; touch the bottom edge to bring it back.
@@ -29,9 +29,9 @@ cd omarchy-sea-glass-theme
 | Folder | What is in it |
 | --- | --- |
 | `theme/` | Colors, windows, shell surfaces, terminal, wallpaper |
-| `shell/` | The inset glow for Omarchy's own cards, lighter small headings, and the hook that keeps both after updates |
+| `shell/` | The light on Omarchy's own cards, lighter small headings, calm hovers, and the hook that keeps them after updates |
 | `plugins/` | One folder per shell plugin; the installer picks up every folder with a `manifest.json` |
-| `shaders/` | Uneven sea glass with refracted light. A proposal: the mockup runs it, the installer does not use it yet |
+| `shaders/` | The glass itself. See its README |
 | `apps/` | For later: one folder per app with its own `install.sh` and `uninstall.sh`, run by the main ones |
 | `fonts/` | The rule that gives the shell, and only the shell, Inter |
 | `design/mockup.html` | Clickable mockup; open it in a browser |
@@ -39,7 +39,8 @@ cd omarchy-sea-glass-theme
 
 ## Known limits
 
-- Hyprland draws the inset glow on windows only. For the launcher, menus, notifications and dropdowns, the installer adds a small marked block to one Omarchy file, `/usr/share/omarchy/shell/Ui/BorderSurface.qml`. That needs `sudo`. A pacman hook adds it again after an update, other themes don't show it, and `./uninstall.sh` takes it out. If a future Omarchy draws its cards differently, the block is skipped and only the glow is missing.
-- Omarchy fixes the grey of small headings in its panels in the code. The installer makes that a setting, `[glass] soft-text` in `shell.toml`, by editing those lines under `/usr/share/omarchy/shell`. Themes without the setting look as before, and the same hook and `./uninstall.sh` handle it.
+- The glass is our own shader, loaded in place of one of Hyprland's. That way in is not documented, so an update of Hyprland can break it. `./install.sh --glass frost` goes back to Hyprland's own frosted glass, and `--glass own` returns to ours. To try other values, see `[glass]` in `theme/shell.toml`.
+- The launcher, menus, notifications and dropdowns are Omarchy's. For the light on them, the installer adds a small marked block to `/usr/share/omarchy/shell/Ui/BorderSurface.qml`. That needs `sudo`. A pacman hook adds it again after an update, other themes don't show it, and `./uninstall.sh` takes it out. If a future Omarchy draws its cards differently, the block is skipped and only the light is missing.
+- Omarchy fixes the grey of small headings and the fill of hovered buttons in the code. The installer makes them settings, `[glass] soft-text` and `hover-fill` in `shell.toml`, by editing those lines under `/usr/share/omarchy/shell`. Themes without the setting look as before, and the same hook and `./uninstall.sh` handle it.
 - The volume and brightness popup stays nearly solid: Omarchy fixes its opacity.
 - With no gap at the screen edge, the bar dropdowns also sit against the bar and the edge.

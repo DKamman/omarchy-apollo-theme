@@ -1,4 +1,35 @@
--- Sea Glass: needs Hyprland 0.57 (Omarchy 4.6.1) for the frost blur.
+-- Sea Glass: needs Hyprland 0.57 (Omarchy 4.6.1) for its blur variants.
+
+-- Our own glass shader, or Hyprland's frost. ./install.sh --glass sets this: the
+-- shader takes the place of the "acrylic" variant, so it has to be in place.
+local own_glass = true
+
+-- The light falls in at the top right, and so the rim is brightest there.
+local rim = { colors = { "rgba(fff6e86b)", "rgba(fff6e821)", "rgba(ffffff12)" }, angle = 135 }
+local rim_inactive = { colors = { "rgba(fff6e840)", "rgba(fff6e817)", "rgba(ffffff0d)" }, angle = 135 }
+
+local blur = {
+  enabled = true,
+  noise = 0.03,
+  brightness = 0.85,
+  popups = true,
+}
+if own_glass then
+  blur.variant = "acrylic"
+  blur.size = 6
+  blur.passes = 4
+  blur.vibrancy = 0.5
+  -- Our shader has its own bend. This tells Hyprland how far it reads around a
+  -- pixel, so it redraws enough when something behind the glass moves.
+  blur.acrylic = { refraction = 48, clarity = 0 } -- 48 is the most it takes
+else
+  blur.variant = "frost"
+  blur.size = 8
+  blur.passes = 3
+  blur.vibrancy = 0.35
+  -- Fine grain without visible waves, like tumbled glass.
+  blur.glass = { refraction = 5.0, size = 8.0, roughness = 0.25 }
+end
 
 hl.config({
   general = {
@@ -6,14 +37,14 @@ hl.config({
     gaps_in = 2, -- counted per window, so 4px between two windows
     border_size = 1,
     col = {
-      active_border = "rgba(ffffff66)",
-      inactive_border = "rgba(ffffff29)",
+      active_border = rim,
+      inactive_border = rim_inactive,
     },
   },
   group = {
     col = {
-      border_active = "rgba(ffffff66)",
-      border_inactive = "rgba(ffffff29)",
+      border_active = rim,
+      border_inactive = rim_inactive,
     },
   },
   decoration = {
@@ -24,9 +55,9 @@ hl.config({
     -- (the terminal, the shell's panels) show the frost.
     active_opacity = 1.0,
     inactive_opacity = 1.0,
-    -- The white inset glow that gives the glass its thickness.
+    -- With frost, a white inset glow gives the glass its thickness.
     glow = {
-      enabled = true,
+      enabled = not own_glass,
       range = 14,
       render_power = 3,
       color = "rgba(ffffff38)",
@@ -39,23 +70,12 @@ hl.config({
       offset = "0 12",
       color = "rgba(04141a59)",
     },
-    blur = {
-      enabled = true,
-      variant = "frost",
-      size = 8,
-      passes = 3,
-      noise = 0.03,
-      brightness = 0.85,
-      vibrancy = 0.35,
-      popups = true,
-      -- Fine grain without visible waves, like tumbled glass.
-      glass = { refraction = 5.0, size = 8.0, roughness = 0.25 },
-    },
+    blur = blur,
   },
 })
 
 -- Frost behind the shell. ignore_alpha sits above the dim layer (0.25) and
--- below the panels (0.6), so only the panels themselves are frosted.
+-- below the panels (0.46), so only the panels themselves are frosted.
 hl.layer_rule({
   name = "seaglass-shell",
   match = { namespace = "^omarchy-(bar|keyboard-panel|menu|dock-apps|clipboard|emojis|polkit|notifications|reminders|osd|network-qr|image-selector)$" },
