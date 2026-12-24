@@ -44,7 +44,7 @@ void main() {
     if (depth <= 0.0)
         discard;
 
-    float rim = sgRim((p + halfSize) / SG_SCALE, depth / SG_SCALE, sgOutward(p, halfSize, range * 1.5), range / SG_SCALE);
+    float rim = sgRim((p + halfSize) / SG_SCALE, (halfSize - abs(p)) / SG_SCALE, sgOutward(p, halfSize, range * 1.5), range / SG_SCALE);
     float a   = clamp(color.a * alpha * rim, 0.0, 1.0);
     fragColor = vec4(color.rgb * a, a);
 #if USE_MIRROR

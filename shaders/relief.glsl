@@ -43,26 +43,24 @@ vec3 sgRelief(vec2 px) {
                 (swell.yz * 0.55 + dent.yz * 0.16) * SG_UNEVEN);
 }
 
-// The skin: x is fine powder (-0.5..0.5), y a few bright specks where a grain
-// faces the light, z small pits (dark on one side, lit on the other).
-vec3 sgPowder(vec2 px) {
-    float fine   = sgNoise(px / 0.9).x * 0.6 + sgNoise(px / 2.3 + 11.0).x * 0.4 - 0.5;
-    vec2  cell   = floor(px / 5.0), at = fract(px / 5.0) - 0.5;
-    vec2  seed   = vec2(sgHash(cell), sgHash(cell + 41.7));
-    float speck  = step(0.86, sgHash(cell + 17.0)) * (1.0 - smoothstep(0.35, 1.1, length(at - (seed - 0.5) * 0.6) * 5.0)) * (0.3 + 0.7 * seed.x);
-    cell         = floor(px / 58.0);
-    seed         = vec2(sgHash(cell + 3.0), sgHash(cell + 77.0));
-    at           = (fract(px / 58.0) - 0.5 - (seed - 0.5) * 0.7) * 58.0;
-    float size   = 0.8 + 1.1 * seed.x;
-    float pit    = step(0.55, sgHash(cell + 29.0)) * (1.0 - smoothstep(size * 0.5, size, length(at))) * dot(at / size, -SG_LIGHT);
-    return vec3(fine, speck, pit) * SG_POWDER;
+// The skin: x is powder (-0.5..0.5), y a few faint specks where a grain faces the
+// light. The powder is one screen pixel fine at any scale: any coarser and the
+// glass looks rough to the touch instead of matte.
+vec2 sgPowder(vec2 px) {
+    vec2  dot_  = floor(px * SG_SCALE);
+    float fine  = (sgHash(dot_) + sgHash(dot_ + 57.3)) * 0.5 - 0.5;
+    vec2  cell  = floor(px / 7.0), at = fract(px / 7.0) - 0.5;
+    vec2  seed  = vec2(sgHash(cell), sgHash(cell + 41.7));
+    float size  = 0.45 + 0.35 * seed.y;
+    float speck = step(0.8, sgHash(cell + 17.0)) * (1.0 - smoothstep(0.0, size * 1.6, length(at - (seed - 0.5) * 0.7) * 7.0)) * (0.2 + 0.8 * seed.x * seed.x);
+    return vec2(fine, speck) * SG_POWDER;
 }
 
 // Light that went in at the lit side gathers in the opposite half of the piece.
 // q runs from -1 to 1 across it.
 float sgInside(vec2 q, float height) {
     vec2 d = q + SG_LIGHT * 0.45;
-    return exp(-dot(d, d) * 1.1) * (0.65 + 0.7 * height);
+    return exp(-dot(d, d) * 0.6) * (0.8 + 0.4 * height);
 }
 
 // Distance to the edge of a rounded box: negative inside. p is from its center.

@@ -150,26 +150,24 @@ vec3 sgRelief(vec2 px) {
                 (swell.yz * 0.55 + dent.yz * 0.16) * SG_UNEVEN);
 }
 
-// The skin: x is fine powder (-0.5..0.5), y a few bright specks where a grain
-// faces the light, z small pits (dark on one side, lit on the other).
-vec3 sgPowder(vec2 px) {
-    float fine   = sgNoise(px / 0.9).x * 0.6 + sgNoise(px / 2.3 + 11.0).x * 0.4 - 0.5;
-    vec2  cell   = floor(px / 5.0), at = fract(px / 5.0) - 0.5;
-    vec2  seed   = vec2(sgHash(cell), sgHash(cell + 41.7));
-    float speck  = step(0.86, sgHash(cell + 17.0)) * (1.0 - smoothstep(0.35, 1.1, length(at - (seed - 0.5) * 0.6) * 5.0)) * (0.3 + 0.7 * seed.x);
-    cell         = floor(px / 58.0);
-    seed         = vec2(sgHash(cell + 3.0), sgHash(cell + 77.0));
-    at           = (fract(px / 58.0) - 0.5 - (seed - 0.5) * 0.7) * 58.0;
-    float size   = 0.8 + 1.1 * seed.x;
-    float pit    = step(0.55, sgHash(cell + 29.0)) * (1.0 - smoothstep(size * 0.5, size, length(at))) * dot(at / size, -SG_LIGHT);
-    return vec3(fine, speck, pit) * SG_POWDER;
+// The skin: x is powder (-0.5..0.5), y a few faint specks where a grain faces the
+// light. The powder is one screen pixel fine at any scale: any coarser and the
+// glass looks rough to the touch instead of matte.
+vec2 sgPowder(vec2 px) {
+    vec2  dot_  = floor(px * SG_SCALE);
+    float fine  = (sgHash(dot_) + sgHash(dot_ + 57.3)) * 0.5 - 0.5;
+    vec2  cell  = floor(px / 7.0), at = fract(px / 7.0) - 0.5;
+    vec2  seed  = vec2(sgHash(cell), sgHash(cell + 41.7));
+    float size  = 0.45 + 0.35 * seed.y;
+    float speck = step(0.8, sgHash(cell + 17.0)) * (1.0 - smoothstep(0.0, size * 1.6, length(at - (seed - 0.5) * 0.7) * 7.0)) * (0.2 + 0.8 * seed.x * seed.x);
+    return vec2(fine, speck) * SG_POWDER;
 }
 
 // Light that went in at the lit side gathers in the opposite half of the piece.
 // q runs from -1 to 1 across it.
 float sgInside(vec2 q, float height) {
     vec2 d = q + SG_LIGHT * 0.45;
-    return exp(-dot(d, d) * 1.1) * (0.65 + 0.7 * height);
+    return exp(-dot(d, d) * 0.6) * (0.8 + 0.4 * height);
 }
 
 // Distance to the edge of a rounded box: negative inside. p is from its center.
@@ -188,27 +186,30 @@ vec2 sgOutward(vec2 p, vec2 half_, float width) {
 }
 </script>
 <script type="x-shader" id="sh-rim">
-// The worn, rounded edge. There is no line around it: the lit side carries a wide
-// powdery haze, and the light comes out again on the far side, thinner and clear.
-// The swells make both wide in one place and narrow in the next.
-float sgRim(vec2 px, float depth, vec2 outward, float range) {
-    vec3  relief = sgRelief(px), powder = sgPowder(px);
-    float reach  = range * mix(1.0, 0.45 + 1.1 * relief.x, min(SG_UNEVEN, 1.0));
-    float haze   = pow(clamp(1.0 - depth / reach, 0.0, 1.0), 1.7);
-    float exits  = pow(clamp(1.0 - depth / (reach * 0.6), 0.0, 1.0), 2.2);
-    float lit    = dot(outward + relief.yz * 0.7, SG_LIGHT);
-    float dust   = max(1.0 + powder.x * 0.7 + powder.y * 1.3, 0.0);
-    return haze * (0.16 + 0.8 * smoothstep(-0.3, 1.0, lit)) * dust + exits * 1.1 * max(-lit, 0.0);
+// The worn, rounded edge: no line, only a wide veil of light that is a little
+// stronger on the lit side and again where the light comes out. The swells make
+// it wider in one place than in the next. depth counts from the side and from the
+// top or bottom; taking both keeps a wide veil from creasing along the diagonals.
+float sgRim(vec2 px, vec2 depth, vec2 outward, float range) {
+    vec3  relief = sgRelief(px);
+    vec2  powder = sgPowder(px);
+    float reach  = range * mix(1.0, 0.7 + 0.6 * relief.x, min(SG_UNEVEN, 1.0));
+    float near   = min(length(max(1.0 - depth / reach, vec2(0.0))), 1.0);
+    float veil   = near * near * (0.6 + 0.4 * near);
+    float lit    = dot(outward + relief.yz * 0.4, SG_LIGHT);
+    float light  = 0.2 + 0.26 * smoothstep(-0.4, 1.0, lit) + 0.2 * smoothstep(0.0, 1.0, -lit);
+    return veil * light * max(1.0 + powder.x * 0.25 + powder.y * 0.8, 0.0);
 }
 
 // A whole pane, for the cards of the shell: rim, light from inside and powder.
 // Drawn over the card's background and under its text. Premultiplied.
-vec4 sgCard(vec2 px, vec2 p, vec2 half_, float depth, vec2 outward, float range, float glow) {
-    vec3  relief = sgRelief(px), powder = sgPowder(px);
-    float white  = sgRim(px, depth, outward, range) * glow;
-    white += sgInside(p / half_, relief.x) * glow * 0.24;
-    white += max(powder.x, 0.0) * 0.05 + powder.y * 0.11 + max(powder.z, 0.0) * 0.22;
-    float dark = max(-powder.x, 0.0) * 0.05 + max(-powder.z, 0.0) * 0.3;
+vec4 sgCard(vec2 px, vec2 p, vec2 half_, vec2 outward, float range, float glow) {
+    vec3  relief = sgRelief(px);
+    vec2  powder = sgPowder(px);
+    float white  = sgRim(px, (half_ - abs(p)) / SG_SCALE, outward, range) * glow;
+    white += sgInside(p / half_, relief.x) * glow * 0.14;
+    white += max(powder.x, 0.0) * 0.045 + powder.y * 0.12;
+    float dark = max(-powder.x, 0.0) * 0.045;
     white = clamp(white, 0.0, 1.0);
     return vec4(vec3(white), white + dark * (1.0 - white));
 }
@@ -279,11 +280,11 @@ void main() {
     // Slopes that face the light pass more of it on.
     // Less on what is already bright, or its color would clip.
     float room = 1.0 - max(color.r, max(color.g, color.b));
-    color.rgb *= 1.0 + dot(relief.yz, SG_LIGHT) * 0.07 + (edge * 0.3 + inside * 1.1) * clamp(room, 0.0, 1.0);
+    color.rgb *= 1.0 + dot(relief.yz, SG_LIGHT) * 0.04 + (edge * 0.15 + inside * 0.7) * clamp(room, 0.0, 1.0);
     // The powder of a window. A card draws its own, on top of its background.
     if (acrylicEnabled != 0) {
-        vec3 powder = sgPowder(px);
-        color.rgb += (powder.x * 0.07 + powder.y * 0.30 + powder.z * 0.4 + inside * 0.10 * room) * color.a;
+        vec2 powder = sgPowder(px);
+        color.rgb += (powder.x * 0.05 + powder.y * 0.22 + inside * 0.06 * room) * color.a;
     }
 
     fragColor = blurFinish(color, v_texcoord, noise, brightness
@@ -341,7 +342,7 @@ void main() {
     if (depth <= 0.0)
         discard;
 
-    float rim = sgRim((p + halfSize) / SG_SCALE, depth / SG_SCALE, sgOutward(p, halfSize, range * 1.5), range / SG_SCALE);
+    float rim = sgRim((p + halfSize) / SG_SCALE, (halfSize - abs(p)) / SG_SCALE, sgOutward(p, halfSize, range * 1.5), range / SG_SCALE);
     float a   = clamp(color.a * alpha * rim, 0.0, 1.0);
     fragColor = vec4(color.rgb * a, a);
 #if USE_MIRROR
@@ -565,10 +566,10 @@ $('#dock').addEventListener('mouseenter',()=>{hover=true;clearTimeout(timer);hel
 $('#dock').addEventListener('mouseleave',()=>{hover=false;$('#tip').style.display='none';peek($('#menu').classList.contains('open')?4000:400)});
 $('#edge').addEventListener('mouseenter',()=>peek(1200));
 addEventListener('keydown',e=>{if(e.key=='Escape')shut()});
-const MODES={sea:['Zeeglas-shader','Onze eigen shader. Het oppervlak golft rustig en is fijn gepoederd, met spikkels en een enkel putje. Het licht zit vooral in het glas zelf en de rand is zacht. Het glas heeft geen eigen kleur; die komt van de achtergrond. In de terminal buigt ook de achtergrond langs de rand mee. Bij launcher, dropdowns en dock kan daar alleen het randlicht, omdat Hyprland hun vorm niet kent.'],frost:['Frost van Hyprland','Wat nu in het thema zit: Hyprlands eigen matglas met een gelijkmatige witte gloed. De blur staat hier standaard sterker dan nu in het thema.'],flat:['Gladde blur','Een gewone, gelijkmatige blur, zoals de mockup eerst liet zien.']};
+const MODES={sea:['Zeeglas-shader','Onze eigen shader. Het oppervlak golft rustig en is fijn gepoederd, met hier en daar een vage spikkel. Het licht zit verspreid in het glas en loopt zacht uit vanaf de rand. Het glas heeft geen eigen kleur; die komt van de achtergrond. In de terminal buigt ook de achtergrond langs de rand mee. Bij launcher, dropdowns en dock kan daar alleen het randlicht, omdat Hyprland hun vorm niet kent.'],frost:['Frost van Hyprland','Wat nu in het thema zit: Hyprlands eigen matglas met een gelijkmatige witte gloed. De blur staat hier standaard sterker dan nu in het thema.'],flat:['Gladde blur','Een gewone, gelijkmatige blur, zoals de mockup eerst liet zien.']};
 function setMode(m){if(!Glass)m='flat';mode=m;$('#desk').dataset.glass=m;document.querySelectorAll('[data-g2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g2==m));$('#mnote').textContent=Glass?MODES[m][1]:'Deze browser ondersteunt geen WebGL 2, dus je ziet alleen de gladde blur.';document.querySelectorAll('[data-sea]').forEach(e=>e.hidden=m!='sea');redraw(100)}
 $('#modes').innerHTML=Object.entries(MODES).map(([i,[n]])=>`<button data-g2="${i}" aria-pressed="false">${n}</button>`).join('');
-const S=[['uneven','Oneffenheid',0,200,100,'%',v=>v/100],['grain','Grootte van de deukjes',50,250,100,'%',v=>v/100],['powder','Korrel en spikkels',0,200,100,'%',v=>v/100],['bend','Lichtbreking bij de rand (terminal)',0,40,18,' px',v=>+v],['tint','Dekking van het glas',10,90,60,'%',v=>v/100],['blur','Blur',0,60,30,' px',v=>v+'px'],['glow','Randlicht',0,100,50,'%',v=>v/100],['r','Hoeken',0,20,10,' px',v=>v+'px'],['gap','Ruimte tussen vensters',0,16,4,' px',v=>v+'px']];
+const S=[['uneven','Oneffenheid',0,200,100,'%',v=>v/100],['grain','Grootte van de deukjes',50,250,100,'%',v=>v/100],['powder','Korrel en spikkels',0,200,100,'%',v=>v/100],['bend','Lichtbreking bij de rand (terminal)',0,40,18,' px',v=>+v],['tint','Dekking van het glas',10,90,60,'%',v=>v/100],['blur','Blur',0,60,30,' px',v=>v+'px'],['glow','Sterkte van de gloed',0,100,50,'%',v=>v/100],['r','Hoeken',0,20,10,' px',v=>v+'px'],['gap','Ruimte tussen vensters',0,16,4,' px',v=>v+'px']];
 $('#sl').innerHTML=S.map(([i,n,a,b,v,u])=>`<label for="s-${i}" ${["uneven","grain","bend","powder"].includes(i)?"data-sea":""}><span>${n}<output id="o-${i}">${v}${u}</output></span><input type="range" id="s-${i}" min="${a}" max="${b}" value="${v}"></label>`).join('');
 for(const[i,,,,,u,f]of S)$('#s-'+i).addEventListener('input',e=>{$('#o-'+i).textContent=e.target.value+u;const v=f(e.target.value);if(i in O)O[i]=parseFloat(v);document.documentElement.style.setProperty('--'+i,i=='glow'?v*.38:v);redraw(50)});
 $('#copy').addEventListener('click',async()=>{const t=S.map(([i,n,,,,u])=>`${n}: ${$('#s-'+i).value}${u}`).join(', ');try{await navigator.clipboard.writeText(t);$('#vals').textContent='Gekopieerd. Plak ze in de chat.'}catch{$('#vals').textContent=t}});
@@ -587,7 +588,7 @@ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShade
 const prog=f=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vert));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};return{p,u:n=>u[n]??(u[n]=gl.getUniformLocation(p,n))}};
 const P={sea:prog(head+fin+strip(T('sh-body')).replace('//@relief',()=>relief)),
  rim:prog(head+'vec4 getColorForCoord(vec2 a,int b,vec4 c[10],float d,int e,vec4 f[10],float g,float h){return c[0];}\n'+strip(T('sh-glow')).replace('//@relief',()=>relief).replace('//@rim',()=>rim)),
- card:prog(head+relief+'\n'+rim+'\nin vec2 v_texcoord;uniform vec2 fullSize;uniform float radius,range,glow;out vec4 o;void main(){vec2 h=fullSize*.5,p=(fullSize*v_texcoord-h)*vec2(1,-1);float d=-sgBox(p,h,radius,2.);if(d<=0.)discard;o=sgCard((p+h)/SG_SCALE,p,h,d/SG_SCALE,sgOutward(p,h,range*1.5),range/SG_SCALE,glow);}'),
+ card:prog(head+relief+'\n'+rim+'\nin vec2 v_texcoord;uniform vec2 fullSize;uniform float radius,range,glow;out vec4 o;void main(){vec2 h=fullSize*.5,p=(fullSize*v_texcoord-h)*vec2(1,-1);float d=-sgBox(p,h,radius,2.);if(d<=0.)discard;o=sgCard((p+h)/SG_SCALE,p,h,sgOutward(p,h,range*1.5),range/SG_SCALE,glow);}'),
  frost:prog(head+fin+T('sh-frost')),
  blur:prog(head+'in vec2 v_texcoord;uniform sampler2D tex;uniform vec2 dir;uniform float sig,sat;out vec4 o;void main(){vec4 s=vec4(0);float w=0.;int n=int(ceil(sig*2.5));for(int i=-n;i<=n;i++){float g=exp(-.5*float(i*i)/max(sig*sig,.01));s+=texture(tex,v_texcoord+dir*float(i))*g;w+=g;}s/=w;float y=dot(s.rgb,vec3(.2126,.7152,.0722));o=vec4(mix(vec3(y),s.rgb,sat),1);}')};
 const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
@@ -612,7 +613,7 @@ function paint(x,el,off){const go=n=>{if(n.nodeType==3){if(!n.data.trim())return
  if(n.tagName=='svg'){const b=boxOf(n);x.fillStyle=n.querySelector('[fill^="#"]')?.getAttribute('fill')||s.color;x.globalAlpha=.8;x.fillRect(b.x,b.y,b.w,b.h);x.globalAlpha=1;return}
  n.childNodes.forEach(go)};go(el)}
 function sheet(e,cls){let c=e.querySelector(':scope>canvas.'+cls);if(!c){c=document.createElement('canvas');c.className=cls;c.setAttribute('aria-hidden','true');e.prepend(c)}return c}
-function pane(e,kind){const b=boxOf(e);if(b.w<4||b.h<4||b.x>1440||b.x+b.w<0)return;const s=Math.min(2,Math.max(1,devicePixelRatio*k)),w=Math.round(b.w*s),h=Math.round(b.h*s),win=kind=='term'||kind=='win',st=getComputedStyle(e),o={...O,r:parseFloat(st.borderTopLeftRadius)||0,pow:win?2.6:2,shape:kind=='term',range:Math.min(win?20:26,b.h/2.6)};
+function pane(e,kind){const b=boxOf(e);if(b.w<4||b.h<4||b.x>1440||b.x+b.w<0)return;const s=Math.min(3,Math.max(1,devicePixelRatio*k)),w=Math.round(b.w*s),h=Math.round(b.h*s),win=kind=='term'||kind=='win',st=getComputedStyle(e),o={...O,r:parseFloat(st.borderTopLeftRadius)||0,pow:win?2.6:2,shape:kind=='term',range:Math.min(win?40:64,b.h/2)};
  if(kind!='win'){const c=sheet(e,'gl');c.width=w;c.height=h;const x=c.getContext('2d');Glass.size(w,h);Glass.body(mode=='sea'?'sea':'frost',b,s,o);x.drawImage(Glass.canvas,0,0);if(e.dataset.dim){x.fillStyle='rgba(4,20,26,.25)';x.fillRect(0,0,w,h)}
   x.fillStyle=kind=='term'?`rgba(18,20,21,${Math.min(1,O.tint+.06)})`:`rgba(18,20,21,${O.tint})`;x.fillRect(0,0,w,h);if(mode=='sea'&&!win){Glass.size(w,h);Glass.rim(s,o,'card');x.drawImage(Glass.canvas,0,0)}}
  if(win){const c=sheet(e,'rim');c.width=mode=='sea'?w:1;c.height=mode=='sea'?h:1;if(mode=='sea'){Glass.size(w,h);Glass.rim(s,{...o,glow:o.glow*(e.classList.contains('on')?1:.6)});c.getContext('2d').drawImage(Glass.canvas,0,0)}}}

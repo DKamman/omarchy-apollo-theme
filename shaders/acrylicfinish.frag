@@ -63,11 +63,11 @@ void main() {
     // Slopes that face the light pass more of it on.
     // Less on what is already bright, or its color would clip.
     float room = 1.0 - max(color.r, max(color.g, color.b));
-    color.rgb *= 1.0 + dot(relief.yz, SG_LIGHT) * 0.07 + (edge * 0.3 + inside * 1.1) * clamp(room, 0.0, 1.0);
+    color.rgb *= 1.0 + dot(relief.yz, SG_LIGHT) * 0.04 + (edge * 0.15 + inside * 0.7) * clamp(room, 0.0, 1.0);
     // The powder of a window. A card draws its own, on top of its background.
     if (acrylicEnabled != 0) {
-        vec3 powder = sgPowder(px);
-        color.rgb += (powder.x * 0.07 + powder.y * 0.30 + powder.z * 0.4 + inside * 0.10 * room) * color.a;
+        vec2 powder = sgPowder(px);
+        color.rgb += (powder.x * 0.05 + powder.y * 0.22 + inside * 0.06 * room) * color.a;
     }
 
     fragColor = blurFinish(color, v_texcoord, noise, brightness
