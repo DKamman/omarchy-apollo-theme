@@ -63,25 +63,37 @@ hl.config({
       color = "rgba(ffffff38)",
       color_inactive = "rgba(ffffff1f)",
     },
+    -- Soft and dark. Hyprland leaves it out under the window itself, so it does not
+    -- darken the glass. Tiled windows have 4px between them, so there it falls over
+    -- the neighbours, most of all from the focused window, which is drawn last.
     shadow = {
       enabled = true,
-      range = 30,
+      range = 36,
       render_power = 3,
-      offset = "0 12",
-      color = "rgba(04141a59)",
+      offset = "0 8",
+      color = "rgba(00000047)",
+      color_inactive = "rgba(00000026)",
     },
     blur = blur,
   },
 })
 
--- Frost behind the shell. ignore_alpha sits above the dim layer (0.25) and
--- below the panels (0.46), so only the panels themselves are frosted.
+-- Frost behind the shell. ignore_alpha sits above the shadow (0.28) and below the
+-- panels (0.46), so only the panels themselves are frosted. Where a dim layer (0.25)
+-- lies under both, together they come to 0.46 and 0.6.
 hl.layer_rule({
   name = "seaglass-shell",
-  match = { namespace = "^omarchy-(bar|keyboard-panel|menu|dock-apps|clipboard|emojis|polkit|notifications|reminders|osd|network-qr|image-selector)$" },
+  match = { namespace = "^omarchy-(bar|keyboard-panel|notifications|osd|network-qr|image-selector)$" },
   blur = true,
   blur_popups = true,
   ignore_alpha = 0.4,
+})
+hl.layer_rule({
+  name = "seaglass-shell-dimmed",
+  match = { namespace = "^omarchy-(menu|dock-apps|clipboard|emojis|polkit|reminders)$" },
+  blur = true,
+  blur_popups = true,
+  ignore_alpha = 0.52,
 })
 hl.layer_rule({
   name = "seaglass-dock",

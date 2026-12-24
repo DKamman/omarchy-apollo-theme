@@ -46,7 +46,7 @@ check() {
     report "light for the launcher, dropdowns and dock" test -f "$CARD"
   fi
   report "light on the launcher and dropdowns" "$GLOW" check
-  report "lighter headings and calm hovers" "$TEXT" check
+  report "lighter headings, calm hovers, squarer switches" "$TEXT" check
   report "both return after updates" test -f "$HOOK"
   for p in $(plugins); do
     report "plugin $p installed" omarchy plugin validate "$PLUGIN_DIR/$p"
@@ -168,17 +168,18 @@ omarchy dock visibility off >/dev/null
 # ------------------------------------------------------- Omarchy's own shell --
 # Omarchy draws the launcher, menus and dropdowns itself, so the light on them
 # is a small addition to its own card component. The shade of small headings and
-# of hovered buttons is a small edit where it is fixed. No other system files are changed; a pacman
+# of hovered buttons, and the roundness of switches, are small edits where they are
+# fixed. No other system files are changed; a pacman
 # hook does both again after an Omarchy update.
 if ! cmp -s "$REPO/shell/inset-glow" "$GLOW" || ! cmp -s "$REPO/shell/sea-glass.hook" "$HOOK" || ! "$GLOW" check ||
   ! cmp -s "$REPO/shell/soft-text" "$TEXT" || ! "$TEXT" check || ! cmp -s "$REPO/shell/card.frag.qsb" "$CARD"; then
-  say "Adding the light, lighter small headings and calm hovers to Omarchy's shell (needs sudo)"
+  say "Adding the light, lighter small headings, calm hovers and squarer switches to Omarchy's shell (needs sudo)"
   sudo install -Dm644 "$REPO/shell/card.frag.qsb" "$CARD" &&
     sudo install -Dm755 "$REPO/shell/inset-glow" "$GLOW" &&
     sudo install -Dm644 "$REPO/shell/sea-glass.hook" "$HOOK" &&
     sudo "$GLOW" apply || say "Skipped: the launcher, dropdowns and dock get the glass without the light"
   sudo install -Dm755 "$REPO/shell/soft-text" "$TEXT" && sudo "$TEXT" apply ||
-    say "Skipped: small headings and hovers stay as Omarchy made them"
+    say "Skipped: small headings, hovers and switches stay as Omarchy made them"
 fi
 
 # -------------------------------------------------------------------- apps --

@@ -10,7 +10,7 @@
 # How strong the light from the top right is, and how far it gets.
 light = 0.24
 light-reach = 1.0
-# The faint glow along the top.
+# The faint glow along the top, from the left corner.
 top-glow = 0.19
 # How uneven the glass is, the size of its dents, and the matte grain.
 uneven = 1.0
@@ -18,6 +18,12 @@ dents = 1.0
 grain = 1.0
 # How far the rim of the terminal bends what is behind it, in pixels.
 bend = 18
+# How dark the shadow around the launcher and dropdowns is. Windows have theirs in
+# hyprland.lua. Keep it under 0.33, or Hyprland frosts the shadow too.
+shadow = 0.28
+# How round switches and sliders are, as a share of their height: 0.5 is a pill.
+# Read by shell/soft-text.
+control-radius = 0.27
 # A plain white rim on cards instead, used when light is 0. Read by shell/inset-glow.
 inset-glow = 0.16
 # The fill under the pointer: a flat grey rather than white, so the glass hardly

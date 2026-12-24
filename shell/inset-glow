@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Adds the light on the glass to the one component Omarchy's shell draws all
+# Adds the light on the glass and a shadow to the one component Omarchy's shell draws all
 # its cards with, so the launcher, menus and dropdowns keep every function.
 #
 #   inset-glow apply|remove|check [BorderSurface.qml]
@@ -25,7 +25,13 @@ glow() {
     readonly property real strength: Number(values["glass.inset-glow"]) || 0
     property bool failed: false
     function value(key, fallback) { var n = Number(values["glass." + key]); return values["glass." + key] === undefined || isNaN(n) ? fallback : n }
+    // Only where the shell's window covers the screen. Notifications and small
+    // popups have a window hardly larger than the card, which would cut it off.
+    readonly property bool roomy: root.Window.width >= Screen.width && root.Window.height >= Screen.height
+    readonly property real shadow: roomy ? value("shadow", 0) : 0
+    readonly property real pad: shadow > 0 && light > 0 && !failed ? 44 : 0
     anchors.fill: parent
+    anchors.margins: -pad
     active: (light > 0 || strength > 0) && Qt.colorEqual(root.color, Commons.Color.popups.background)
     sourceComponent: light > 0 && !failed ? seaGlassLight : seaGlassRings
   }
@@ -33,7 +39,7 @@ glow() {
     id: seaGlassLight
     ShaderEffect {
       readonly property real density: Screen.devicePixelRatio
-      readonly property size size: Qt.size(width, height)
+      readonly property size size: Qt.size(root.width, root.height)
       readonly property real radius: root.radius
       readonly property real light: seaGlass.light
       readonly property real reach: seaGlass.value("light-reach", 1)
@@ -41,6 +47,8 @@ glow() {
       readonly property real uneven: seaGlass.value("uneven", 1)
       readonly property real dents: Math.max(0.1, seaGlass.value("dents", 1))
       readonly property real grain: seaGlass.value("grain", 1)
+      readonly property real pad: seaGlass.pad
+      readonly property real shadow: seaGlass.shadow
       fragmentShader: "file:///usr/local/lib/sea-glass/card.frag.qsb"
       onStatusChanged: if (status === ShaderEffect.Error) Qt.callLater(function() { seaGlass.failed = true })
     }

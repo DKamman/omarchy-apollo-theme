@@ -16,13 +16,15 @@ float sgLight(vec2 p, vec2 half_, vec3 relief) {
     return fall * mix(1.0, 0.72 + 0.56 * relief.x, min(SG_UNEVEN, 1.0));
 }
 
-// 0..1. The rounded top of the glass: a wide faint glow that sinks in and is gone
-// before the sides, so it never reads as a line around the edge.
+// 0..1. The rounded top edge: a wide faint glow from the top left corner, the
+// counterpart of the light. It sinks in deepest at the corner and thins out along
+// the top, so it never reads as a line around the edge.
 float sgTop(vec2 p, vec2 half_, vec3 relief) {
-    float reach = min(half_.y * 0.9, 60.0 * SG_SCALE) * mix(1.0, 0.8 + 0.4 * relief.x, min(SG_UNEVEN, 1.0));
+    float along = (p.x + half_.x) / (half_.x * 2.0);
+    float reach = min(half_.y * 1.1, 78.0 * SG_SCALE) * mix(1.0, 0.65, smoothstep(0.0, 0.8, along));
+    reach      *= mix(1.0, 0.8 + 0.4 * relief.x, min(SG_UNEVEN, 1.0));
     float fall  = clamp(1.0 - (half_.y - p.y) / reach, 0.0, 1.0);
-    float side  = abs(p.x) / half_.x;
-    return fall * fall * (0.55 + 0.45 * fall) * (1.0 - smoothstep(0.5, 1.0, side));
+    return fall * fall * (0.55 + 0.45 * fall) * exp(-along * along * 3.2);
 }
 
 // Both together. Where the light already falls the glow adds nothing, or the

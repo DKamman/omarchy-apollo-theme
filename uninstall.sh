@@ -27,7 +27,7 @@ done
 
 GLOW=/usr/local/lib/sea-glass/inset-glow
 if [[ -f $GLOW ]]; then
-  say "Removing the light, lighter headings and hovers from Omarchy's shell (needs sudo)"
+  say "Removing the light, lighter headings, hovers and switches from Omarchy's shell (needs sudo)"
   sudo "$GLOW" remove
   if [[ -f ${GLOW%/*}/soft-text ]]; then sudo "${GLOW%/*}/soft-text" remove; fi
   sudo rm -rf /etc/pacman.d/hooks/sea-glass.hook "$(dirname "$GLOW")"
