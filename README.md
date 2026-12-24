@@ -19,6 +19,7 @@ cd omarchy-sea-glass-theme
 ## What you get
 
 - **Glass.** The launcher, menus, bar dropdowns, notifications and terminal are frosted and see-through. Apps such as Firefox stay solid. One soft off-white light falls in from the top right. Windows, the launcher and dropdowns cast a soft dark shadow; notifications do not, because Omarchy cuts them off right at the card.
+- **Wallpapers.** Sea glass in teal, and a second one in red. Super+Ctrl+Space switches between them.
 - **Windows.** 10px macOS-like corners, no gap at the screen edge, 4px between windows.
 - **Bar.** No background, white icons, and a dark gradient behind it.
 - **Dock.** A button for all apps, then your pinned apps, then a group per workspace with its open apps. Click a group to go to that workspace and an app to go to its window. Right-click an app to pin it, unpin it, or close its window. The pins are the ones from Omarchy's own dock. The dock hides when windows are open; touch the bottom edge to bring it back.
@@ -31,7 +32,7 @@ cd omarchy-sea-glass-theme
 
 | Folder | What is in it |
 | --- | --- |
-| `theme/` | Colors, windows, shell surfaces, terminal, wallpaper |
+| `theme/` | Colors, windows, shell surfaces, terminal, wallpapers |
 | `shell/lock/` | What the lock screen looks like; `shell/lock-face` lays it over Omarchy's |
 | `shell/` | The light on Omarchy's own cards, lighter small headings, calm hovers, squarer switches, and the hook that keeps them after updates |
 | `plugins/` | One folder per shell plugin; the installer picks up every folder with a `manifest.json` |
@@ -41,6 +42,7 @@ cd omarchy-sea-glass-theme
 | `fonts/` | The rule that gives the shell, and only the shell, Inter |
 | `design/mockup.html` | Clickable mockup; open it in a browser |
 | `design/lock.html` | The same for the lock screen and the unlock animation |
+| `design/wallpaper-red.html` | Draws the red wallpaper |
 | `tests/` | `node --test tests/*.test.mjs` |
 
 ## The lock screen, and how to get Omarchy's back

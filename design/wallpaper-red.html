@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sea Glass red wallpaper</title>
+<style>body{margin:0;background:#1b070c}canvas{display:block;width:100vw}</style></head>
+<body><canvas width="3840" height="2160"></canvas><script>
+// Draws theme/backgrounds/2-sea-glass-red.jpg. Open this page and save the picture
+// to make it again. Positions and sizes are on a 1600x900 sheet.
+const canvas = document.querySelector('canvas'), S = canvas.width / 1600
+const sheet = () => { const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; const x = c.getContext('2d'); x.scale(S, S); return x }
+let seed = 7
+const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32 }
+const out = canvas.getContext('2d')
+out.scale(S, S)
+
+// The water: deep wine with soft lanes of crimson light, darkest at the bottom right.
+const base = out.createLinearGradient(0, 0, 1600, 900)
+base.addColorStop(0, '#5a131e'); base.addColorStop(.45, '#6e1a24'); base.addColorStop(1, '#22080f')
+out.fillStyle = base
+out.fillRect(0, 0, 1600, 900)
+const water = sheet()
+for (const [x, y, w, h, turn, color] of [
+  [700, 110, 620, 130, -.35, '#b13a3cb0'], [250, 330, 420, 110, -.2, '#c04844a0'], [130, 620, 330, 90, -.1, '#a83238a0'],
+  [1180, 210, 380, 90, -.4, '#8f2a3490'], [960, 450, 170, 90, .1, '#8a3b3f70'], [560, 640, 330, 80, -.15, '#7d222c90'],
+  [60, 40, 260, 130, 0, '#2a0910c0'], [1120, 700, 520, 220, -.1, '#1c060dd0'], [1500, 560, 260, 90, .2, '#5c1a2690'],
+]) { water.fillStyle = color; water.beginPath(); water.ellipse(x, y, w, h, turn, 0, 7); water.fill() }
+out.filter = `blur(${70 * S}px)`
+out.drawImage(water.canvas, 0, 0, 1600, 900)
+out.filter = 'none'
+
+function outline(p) {
+  const n = 6, points = []
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 2 * Math.PI, r = 1 + (random() - .5) * .24, x = Math.cos(a) * p.w * r, y = Math.sin(a) * p.h * r
+    points.push([p.x + x * Math.cos(p.turn) - y * Math.sin(p.turn), p.y + x * Math.sin(p.turn) + y * Math.cos(p.turn)])
+  }
+  const path = new Path2D(), at = i => points[(i + n) % n]
+  path.moveTo(...at(0))
+  for (let i = 0; i < n; i++) {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]
+    path.bezierCurveTo(b[0] + (c[0] - a[0]) / 5.6, b[1] + (c[1] - a[1]) / 5.6, c[0] - (d[0] - b[0]) / 5.6, c[1] - (d[1] - b[1]) / 5.6, ...c)
+  }
+  path.closePath()
+  return path
+}
+
+// One piece: a soft shadow, the matte body lit from the top left, a milky edge.
+function pebble(x, y, w, h, turn, [light, color, deep], depth = 0) {
+  const path = outline({ x, y, w, h, turn }), size = Math.max(w, h), layer = sheet()
+  out.save()
+  out.globalAlpha = 1 - depth * .45
+  out.shadowColor = depth > .4 ? color + '70' : '#10020799'
+  out.shadowBlur = (depth > .4 ? 22 : 34) * S
+  out.shadowOffsetY = depth > .4 ? 0 : 12 * S
+  out.fillStyle = light
+  out.fill(path)
+  out.restore()
+  layer.clip(path)
+  const body = layer.createRadialGradient(x - w * .3, y - h * .32, 0, x - w * .1, y - h * .1, size * 1.3)
+  body.addColorStop(0, light + 'd0'); body.addColorStop(.62, color); body.addColorStop(1, deep)
+  layer.fillStyle = color
+  layer.fill(path)
+  layer.fillStyle = body
+  layer.fillRect(x - size * 2, y - size * 2, size * 4, size * 4)
+  layer.filter = `blur(${size * .05 * S}px)`
+  layer.strokeStyle = light
+  layer.globalAlpha = .9
+  layer.lineWidth = size * .12
+  layer.stroke(path)
+  out.save()
+  out.globalAlpha = 1 - depth * .45
+  out.filter = `blur(${(.7 + depth * 2) * S}px)`
+  out.drawImage(layer.canvas, 0, 0, 1600, 900)
+  out.restore()
+}
+const ruby = ['#cf7274', '#a53a44', '#8a2834'], coral = ['#e9ada0', '#c97468', '#b05c54'], rose = ['#e6bcb8', '#cb8d8b', '#b47674'],
+  milk = ['#ece0dc', '#d3bfbb', '#bda6a3'], amber = ['#e8be90', '#c68a55', '#a86c3f'], plum = ['#96586f', '#6b3049', '#522238']
+pebble(505, 255, 52, 84, .3, rose, .9); pebble(345, 455, 58, 74, .2, plum, .8); pebble(1080, 100, 56, 40, .3, rose, .8)
+pebble(1455, 470, 82, 58, .1, rose, .7); pebble(262, 588, 60, 40, .4, coral, .8); pebble(1135, 690, 74, 50, .35, ruby, .7)
+pebble(1010, 880, 76, 92, .2, plum, .2); pebble(585, 868, 50, 56, .2, amber, .7)
+pebble(70, 235, 76, 104, -.6, ruby); pebble(330, 40, 82, 74, .5, rose); pebble(1235, 62, 82, 88, .3, ruby)
+pebble(1372, 96, 64, 66, 0, milk, .5); pebble(1535, 300, 108, 118, .3, coral); pebble(1590, 100, 34, 56, .1, amber, .5)
+pebble(160, 745, 104, 146, .45, rose); pebble(445, 860, 106, 84, .25, coral); pebble(1385, 765, 134, 172, -.2, ruby)
+
+// A little grain, so that the soft lanes do not show steps.
+const image = out.getImageData(0, 0, canvas.width, canvas.height), data = image.data
+for (let i = 0; i < data.length; i += 4) { const g = (random() + random() - 1) * 5; data[i] += g; data[i + 1] += g; data[i + 2] += g }
+out.putImageData(image, 0, 0)
+</script></body></html>

@@ -215,6 +215,10 @@ bash "$REPO/icons/install.sh" || say "Skipped: the apps keep the icons they had"
 
 # ------------------------------------------------------------------- apply --
 say "Applying"
+# Setting the theme you already have moves Omarchy on to the next wallpaper. An
+# update should keep the one you chose.
+[[ $(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null) != sea-glass ]] ||
+  export OMARCHY_THEME_SKIP_BACKGROUND=1
 omarchy theme set "Sea Glass"
 hyprctl reloadshaders >/dev/null || true
 omarchy restart shell >/dev/null
