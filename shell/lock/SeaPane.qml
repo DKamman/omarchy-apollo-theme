@@ -16,7 +16,7 @@ Item {
   property real strength: 1 // of the light
   property real shadow: value("shadow", 0.28)
   property bool rim: true
-  property var borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.foreground, 1, "border-alpha")
+  property var borderSpec: Border.surfaceSpec("lock", "rim", Qt.rgba(1, 1, 1, 0.06), 1, "rim-alpha")
 
   function value(key, fallback) {
     var n = Number(Commons.Color.shellValues["glass." + key])

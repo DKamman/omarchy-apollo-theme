@@ -196,7 +196,7 @@ Item {
         color: "transparent"
         border.width: 1
         border.color: Commons.Color.lock.textError
-        opacity: face.failure ? 0.85 : 0
+        opacity: face.failure ? 0.4 : 0
         Behavior on opacity { NumberAnimation { duration: Style.duration(160) } }
       }
 

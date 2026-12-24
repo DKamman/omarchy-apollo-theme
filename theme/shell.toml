@@ -251,6 +251,9 @@ accent           = "#7fd8c8"
 face             = "sea-glass"
 # How its clock is written: "h:mm" for a 12-hour clock.
 clock            = "HH:mm"
+# The rim of its password field and picture. Fainter than on windows: these are so
+# small that the same rim looks much harder.
+rim              = "rgba(fff6e816) rgba(fff6e80f) rgba(ffffff0c) 135deg"
 background       = "#121415"
 background-alpha = 0.46
 text             = "#ffffff"
