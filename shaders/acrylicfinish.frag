@@ -32,7 +32,10 @@ uniform int targetTF;
 #define SG_DEPTH 1.5        // saturation of the background
 #endif
 #ifndef SG_WINDOW_LIGHT
-#define SG_WINDOW_LIGHT 0.3  // strength of the light on the terminal
+#define SG_WINDOW_LIGHT 0.53 // strength of the light on the terminal
+#endif
+#ifndef SG_WINDOW_TOP
+#define SG_WINDOW_TOP 0.42   // strength of the glow along its top
 #endif
 
 layout(location = 0) out vec4 fragColor;
@@ -51,7 +54,7 @@ void main() {
         relief         = sgRelief((p + halfSize) / SG_SCALE);
         bend           = relief.yz * 30.0;
         edge           = 1.0 - smoothstep(0.0, bulb * (0.55 + 0.9 * relief.x), depth);
-        light          = sgLight(p, halfSize, relief);
+        light          = sgLit(p, halfSize, relief, SG_WINDOW_LIGHT, SG_WINDOW_TOP);
         px             = (p + halfSize) / SG_SCALE;
         // Glass is rounded off at its rim, and shows what lies further inward there.
         bend -= sgOutward(p, halfSize, bulb) * edge * edge * acrylicRefraction / SG_SCALE * (0.4 + 1.2 * relief.x);
@@ -77,7 +80,7 @@ void main() {
     color.rgb *= mix(1.0, 0.66, smoothstep(0.3, 1.0, grey));
     // The light on a window. It sits under the app's own background, so it is
     // stronger here than on a card, which draws its own over its background.
-    color.rgb += (SG_WHITE * light * SG_WINDOW_LIGHT + sgGrain(px) * 0.05) * color.a;
+    color.rgb += (SG_WHITE * light + sgGrain(px) * 0.05) * color.a;
 
     fragColor = blurFinish(color, v_texcoord, noise, brightness
 #if USE_CM

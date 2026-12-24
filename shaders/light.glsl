@@ -16,10 +16,26 @@ float sgLight(vec2 p, vec2 half_, vec3 relief) {
     return fall * mix(1.0, 0.72 + 0.56 * relief.x, min(SG_UNEVEN, 1.0));
 }
 
+// 0..1. The rounded top of the glass: a wide faint glow that sinks in and is gone
+// before the sides, so it never reads as a line around the edge.
+float sgTop(vec2 p, vec2 half_, vec3 relief) {
+    float reach = min(half_.y * 0.9, 60.0 * SG_SCALE) * mix(1.0, 0.8 + 0.4 * relief.x, min(SG_UNEVEN, 1.0));
+    float fall  = clamp(1.0 - (half_.y - p.y) / reach, 0.0, 1.0);
+    float side  = abs(p.x) / half_.x;
+    return fall * fall * (0.55 + 0.45 * fall) * (1.0 - smoothstep(0.5, 1.0, side));
+}
+
+// Both together. Where the light already falls the glow adds nothing, or the
+// corner would light up twice.
+float sgLit(vec2 p, vec2 half_, vec3 relief, float strength, float top) {
+    float light = sgLight(p, half_, relief);
+    return clamp(light * strength + sgTop(p, half_, relief) * (1.0 - light) * top, 0.0, 1.0);
+}
+
 // What a card of the shell gets, over its background and under its text: the
 // light, and some depth in the opposite corner. Premultiplied.
-vec4 sgCard(vec2 px, vec2 p, vec2 half_, float strength) {
-    float light = clamp(sgLight(p, half_, sgRelief(px)) * strength, 0.0, 1.0);
+vec4 sgCard(vec2 px, vec2 p, vec2 half_, float strength, float top) {
+    float light = sgLit(p, half_, sgRelief(px), strength, top);
     float grain = sgGrain(px) * 0.03;
     vec2  q     = (half_ - p) / (half_ * 2.0);
     float shade = 0.10 * smoothstep(0.7, 1.4, length(q)) + max(-grain, 0.0);
