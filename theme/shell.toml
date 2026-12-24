@@ -8,7 +8,7 @@ inset-glow = 0.16
 
 [bar]
 # Alpha companions (where present) range from 0 (invisible) to 1 (opaque).
-background       = "#17363d"
+background       = "#121415"
 background-alpha = 0.0
 text             = "#ffffff"
 # Modules calling attention to themselves (recording, voxtype, alerts, updates)
@@ -128,7 +128,7 @@ base-size = 12
 # Border accepts either a solid color or a Hyprland-style gradient. Border
 # widths accept one CSS-style scalar/list: N, "Y X", "T X B", or "T R B L";
 # individual border-width-top/right/bottom/left keys override the list.
-background       = "#17363d"
+background       = "#121415"
 background-alpha = 0.6
 text             = "#ffffff"
 border           = "rgba(ffffff80) rgba(ffffff1f) rgba(ffffff4d) 45deg"
@@ -138,14 +138,14 @@ border-width     = 1
 [tooltip]
 # Hover tooltips across the bar, panels, and buttons. background-alpha of
 # 0.97 mirrors the legacy hard-coded tooltip opacity.
-background       = "#17363d"
+background       = "#121415"
 background-alpha = 0.6
 text             = "#ffffff"
 border           = "#ffffff"
 border-alpha     = 0.16
 
 [notifications]
-background       = "#17363d"
+background       = "#121415"
 background-alpha = 0.6
 text             = "#ffffff"
 # Conventionally matches the Hyprland active-window border. Border accepts
@@ -160,7 +160,7 @@ countdown        = "#7fd8c8"
 # companions go from 0 (invisible) to 1 (opaque). scrim is the full-screen
 # dim layer behind the card; background is the card itself. Defaults
 # mirror [menu] with the card at 0.95 to preserve the legacy translucency.
-background       = "#17363d"
+background       = "#121415"
 background-alpha = 0.6
 text                      = "#ffffff"
 border           = "rgba(ffffff80) rgba(ffffff1f) rgba(ffffff4d) 45deg"
@@ -177,7 +177,7 @@ selected-border-alpha = 0.0
 # Cards, rows, and selected-row treatment. Alpha companions (where present)
 # go from 0 (invisible) to 1 (opaque). scrim is the full-screen dim layer
 # behind the card. Clipboard and emojis inherit these tokens.
-background       = "#17363d"
+background       = "#121415"
 background-alpha = 0.6
 text                      = "#ffffff"
 border           = "rgba(ffffff80) rgba(ffffff1f) rgba(ffffff4d) 45deg"
@@ -196,7 +196,7 @@ selected-border-alpha = 0.0
 # text-error tints the lock icon, password text, and placeholder when
 # authentication fails. border-alpha applies to both border and
 # border-error (the two states are mutually exclusive in time).
-background       = "#17363d"
+background       = "#121415"
 background-alpha = 0.6
 text             = "#ffffff"
 text-error       = "#f0897f"
@@ -214,7 +214,7 @@ accent           = "#7fd8c8"
 # through idle, typing/authenticating, and wrong-password states.
 # border-alpha applies to all three border states (they are mutually
 # exclusive in time).
-background       = "#17363d"
+background       = "#121415"
 background-alpha = 0.6
 text             = "#ffffff"
 placeholder      = "#a9c4c5"

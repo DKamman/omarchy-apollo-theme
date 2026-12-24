@@ -12,5 +12,5 @@ Hyprland 0.57.2 looks for `~/.config/hypr/shaders/<name>` before it uses its bui
 `relief.glsl` (the surface) and `rim.glsl` (the rim light) are shared. They must be pasted in at the `//@relief` and `//@rim` lines before Hyprland can load the files.
 
 - Both files compile together with the include files from the Hyprland 0.57.2 package.
-- Hyprland tells the shader the shape of a window, but not of a card inside a shell panel. So the background bends along the rim of the terminal only. The launcher, dropdowns and dock need `rim.glsl` as a Qt effect for their rim light; it compiles with Qt's `qsb`.
+- Hyprland tells the shader the shape of a window, but not of a card inside a shell panel. So the background bends along the rim of the terminal only. The launcher, dropdowns and dock need `rim.glsl` (`sgCard`) as a Qt effect for their rim, inner light and powder; it compiles with Qt's `qsb`.
 - Overriding built-in shaders is not a documented Hyprland feature. An update can change what the files must look like, so check them after every Hyprland update.

@@ -33,8 +33,8 @@ layout(location = 0) out vec4 fragColor;
 void main() {
     vec2  px     = gl_FragCoord.xy / SG_SCALE;
     vec3  relief = sgRelief(px);
-    vec2  bend   = relief.yz * 22.0;
-    float edge   = 0.0;
+    vec2  bend   = relief.yz * 30.0;
+    float edge   = 0.0, inside = 0.0;
 
     if (acrylicEnabled != 0) {
         vec2  halfSize = acrylicExtent.zw * 0.5;
@@ -42,8 +42,10 @@ void main() {
         float bulb     = max(acrylicBulb, 1.0);
         float depth    = -sgBox(p, halfSize, acrylicRadius, max(acrylicRoundingPower, 1.0));
         relief         = sgRelief((p + halfSize) / SG_SCALE);
-        bend           = relief.yz * 22.0;
+        bend           = relief.yz * 30.0;
         edge           = 1.0 - smoothstep(0.0, bulb * (0.55 + 0.9 * relief.x), depth);
+        inside         = sgInside(p / halfSize, relief.x);
+        px             = (p + halfSize) / SG_SCALE;
         // Glass is rounded off at its rim, and shows what lies further inward there.
         bend -= sgOutward(p, halfSize, bulb) * edge * edge * acrylicRefraction / SG_SCALE * (0.4 + 1.2 * relief.x);
     }
@@ -59,7 +61,14 @@ void main() {
     }
 
     // Slopes that face the light pass more of it on.
-    color.rgb *= 1.0 + dot(relief.yz, SG_LIGHT) * 0.10 + edge * 0.25;
+    // Less on what is already bright, or its color would clip.
+    float room = 1.0 - max(color.r, max(color.g, color.b));
+    color.rgb *= 1.0 + dot(relief.yz, SG_LIGHT) * 0.07 + (edge * 0.3 + inside * 1.1) * clamp(room, 0.0, 1.0);
+    // The powder of a window. A card draws its own, on top of its background.
+    if (acrylicEnabled != 0) {
+        vec3 powder = sgPowder(px);
+        color.rgb += (powder.x * 0.07 + powder.y * 0.30 + powder.z * 0.4 + inside * 0.10 * room) * color.a;
+    }
 
     fragColor = blurFinish(color, v_texcoord, noise, brightness
 #if USE_CM
