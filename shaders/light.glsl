@@ -1,0 +1,28 @@
+// The one light on the glass. It falls in at the top right corner and dies out
+// across the pane; the swells bend it, so it has no even edge.
+#ifndef SG_REACH
+#define SG_REACH 1.0     // how far it gets
+#endif
+
+const vec3 SG_WHITE = vec3(1.0, 0.957, 0.886); // off-white, like daylight
+
+// 0..1. p is from the center of the pane, y up, in the same unit as half_.
+float sgLight(vec2 p, vec2 half_, vec3 relief) {
+    vec2  size = half_ * 2.0;
+    // Between a round pool and the shape of the pane: a dock is wide and low.
+    vec2  far  = mix(vec2(min(size.x, size.y)), size, 0.62) * 0.92 * SG_REACH;
+    vec2  d    = (half_ - p) / far + relief.yz * 0.10;
+    float fall = exp(-dot(d, d) * 2.2);
+    return fall * mix(1.0, 0.72 + 0.56 * relief.x, min(SG_UNEVEN, 1.0));
+}
+
+// What a card of the shell gets, over its background and under its text: the
+// light, and some depth in the opposite corner. Premultiplied.
+vec4 sgCard(vec2 px, vec2 p, vec2 half_, float strength) {
+    float light = clamp(sgLight(p, half_, sgRelief(px)) * strength, 0.0, 1.0);
+    float grain = sgGrain(px) * 0.03;
+    vec2  q     = (half_ - p) / (half_ * 2.0);
+    float shade = 0.10 * smoothstep(0.7, 1.4, length(q)) + max(-grain, 0.0);
+    vec3  color = SG_WHITE * light + max(grain, 0.0);
+    return vec4(color, light + max(grain, 0.0) + shade * (1.0 - light));
+}

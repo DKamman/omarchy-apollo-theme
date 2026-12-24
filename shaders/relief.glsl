@@ -1,4 +1,4 @@
-// The surface of a piece of sea glass, shared by both shaders. All sizes are in
+// The surface of a piece of sea glass, shared by the shaders. All sizes are in
 // pixels on a 1x screen.
 #ifndef SG_SCALE
 #define SG_SCALE 1.0     // the monitor's scale
@@ -10,10 +10,10 @@
 #define SG_GRAIN 1.0     // size of the bumps
 #endif
 #ifndef SG_POWDER
-#define SG_POWDER 1.0    // how much of the sand-blasted powder shows
+#define SG_POWDER 1.0    // how much of the matte grain shows
 #endif
 
-const vec2 SG_LIGHT = vec2(-0.451219, 0.892413); // the light direction Hyprland's own glass uses
+const vec2 SG_LIGHT = vec2(0.707107, 0.707107); // where the light comes from: top right
 
 float sgHash(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -32,7 +32,7 @@ vec3 sgNoise(vec2 p) {
 }
 
 // Long calm swells: years of tumbling take the sharp dents out. What is left of
-// those is shallow; the roughness you see is powder, further down.
+// those is shallow; the matte skin is further down.
 vec3 sgRelief(vec2 px) {
     vec2 p = px / SG_GRAIN;
     p += sgNoise(p / 90.0).yz * 7.0;
@@ -43,24 +43,11 @@ vec3 sgRelief(vec2 px) {
                 (swell.yz * 0.55 + dent.yz * 0.16) * SG_UNEVEN);
 }
 
-// The skin: x is powder (-0.5..0.5), y a few faint specks where a grain faces the
-// light. The powder is one screen pixel fine at any scale: any coarser and the
-// glass looks rough to the touch instead of matte.
-vec2 sgPowder(vec2 px) {
-    vec2  dot_  = floor(px * SG_SCALE);
-    float fine  = (sgHash(dot_) + sgHash(dot_ + 57.3)) * 0.5 - 0.5;
-    vec2  cell  = floor(px / 7.0), at = fract(px / 7.0) - 0.5;
-    vec2  seed  = vec2(sgHash(cell), sgHash(cell + 41.7));
-    float size  = 0.45 + 0.35 * seed.y;
-    float speck = step(0.8, sgHash(cell + 17.0)) * (1.0 - smoothstep(0.0, size * 1.6, length(at - (seed - 0.5) * 0.7) * 7.0)) * (0.2 + 0.8 * seed.x * seed.x);
-    return vec2(fine, speck) * SG_POWDER;
-}
-
-// Light that went in at the lit side gathers in the opposite half of the piece.
-// q runs from -1 to 1 across it.
-float sgInside(vec2 q, float height) {
-    vec2 d = q + SG_LIGHT * 0.45;
-    return exp(-dot(d, d) * 0.6) * (0.8 + 0.4 * height);
+// Matte skin, one screen pixel fine at any scale: -0.5..0.5. Barely there; the
+// matte look comes from the blur, and more of this turns into frost on a window.
+float sgGrain(vec2 px) {
+    vec2 dot_ = floor(px * SG_SCALE);
+    return ((sgHash(dot_) + sgHash(dot_ + 57.3)) * 0.5 - 0.5) * SG_POWDER;
 }
 
 // Distance to the edge of a rounded box: negative inside. p is from its center.

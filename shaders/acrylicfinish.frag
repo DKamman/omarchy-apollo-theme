@@ -27,6 +27,13 @@ uniform int targetTF;
 #include "blurFinish.glsl"
 
 //@relief
+//@light
+#ifndef SG_DEPTH
+#define SG_DEPTH 1.5        // saturation of the background
+#endif
+#ifndef SG_WINDOW_LIGHT
+#define SG_WINDOW_LIGHT 0.3  // strength of the light on the terminal
+#endif
 
 layout(location = 0) out vec4 fragColor;
 
@@ -34,7 +41,7 @@ void main() {
     vec2  px     = gl_FragCoord.xy / SG_SCALE;
     vec3  relief = sgRelief(px);
     vec2  bend   = relief.yz * 30.0;
-    float edge   = 0.0, inside = 0.0;
+    float edge   = 0.0, light = 0.0;
 
     if (acrylicEnabled != 0) {
         vec2  halfSize = acrylicExtent.zw * 0.5;
@@ -44,7 +51,7 @@ void main() {
         relief         = sgRelief((p + halfSize) / SG_SCALE);
         bend           = relief.yz * 30.0;
         edge           = 1.0 - smoothstep(0.0, bulb * (0.55 + 0.9 * relief.x), depth);
-        inside         = sgInside(p / halfSize, relief.x);
+        light          = sgLight(p, halfSize, relief);
         px             = (p + halfSize) / SG_SCALE;
         // Glass is rounded off at its rim, and shows what lies further inward there.
         bend -= sgOutward(p, halfSize, bulb) * edge * edge * acrylicRefraction / SG_SCALE * (0.4 + 1.2 * relief.x);
@@ -61,14 +68,16 @@ void main() {
     }
 
     // Slopes that face the light pass more of it on.
-    // Less on what is already bright, or its color would clip.
-    float room = 1.0 - max(color.r, max(color.g, color.b));
-    color.rgb *= 1.0 + dot(relief.yz, SG_LIGHT) * 0.04 + (edge * 0.15 + inside * 0.7) * clamp(room, 0.0, 1.0);
-    // The powder of a window. A card draws its own, on top of its background.
-    if (acrylicEnabled != 0) {
-        vec2 powder = sgPowder(px);
-        color.rgb += (powder.x * 0.05 + powder.y * 0.22 + inside * 0.06 * room) * color.a;
-    }
+    color.rgb *= 1.0 + dot(relief.yz, SG_LIGHT) * 0.05;
+    // Thick glass keeps the color of what is behind it, instead of going milky.
+    float grey = dot(color.rgb, vec3(0.2126, 0.7152, 0.0722));
+    color.rgb  = clamp(mix(vec3(grey), color.rgb, SG_DEPTH), 0.0, 1.0);
+    // A white page behind the glass is held back, so text stays readable while
+    // the glass can be clear enough to show darker colors in full.
+    color.rgb *= mix(1.0, 0.66, smoothstep(0.3, 1.0, grey));
+    // The light on a window. It sits under the app's own background, so it is
+    // stronger here than on a card, which draws its own over its background.
+    color.rgb += (SG_WHITE * light * SG_WINDOW_LIGHT + sgGrain(px) * 0.05) * color.a;
 
     fragColor = blurFinish(color, v_texcoord, noise, brightness
 #if USE_CM
