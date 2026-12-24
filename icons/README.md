@@ -7,6 +7,7 @@ Our own app icons: a colored tile per app with an off-white symbol, in flat shap
 | `files` | Files (`folio`) |
 | `browser` | Omarchy's Browser entry, and the browser you have set as default |
 | `terminal` | Omarchy's Terminal entry, and the terminal you have set as default |
+| `launcher` | The launcher button in our dock, as `sea-glass-launcher` |
 
 Run `icons/install.sh && omarchy restart shell` after you choose another default browser or terminal.
 

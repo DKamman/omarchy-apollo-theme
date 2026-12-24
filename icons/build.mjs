@@ -69,6 +69,9 @@ const prompt = ({ chevron, cursor }) => {
     `<path d="${d}" fill="none" stroke="${lit(colors, box)}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>`
   return line('M150 178L236 256L150 334', chevron, [128, 156, 130, 200]) + line('M286 336H366', cursor, [264, 314, 124, 44])
 }
+const blocks = colors => [128, 219, 310].flatMap(y => [128, 219, 310].map(x =>
+  plane(roundRect([x, y, 74, 74], 20), colors, [128, 128, 256, 256], .7))).join('')
+
 // ----------------------------------------------------------------- icons --
 // A colored tile per app with an off-white symbol on it.
 const icons = {
@@ -77,6 +80,8 @@ const icons = {
   browser: () => tile(['#9fdcc6', '#24776a'], scaled(.78, 256, globe({
     sphere: ['#cfeadd', '#86bfae'], middle: ['#e6f4ec', '#aad5c6'], near: ['#fffef9', '#d9ece4'], lines: '#24776a', alpha: .5 }))),
   terminal: () => tile(['#56646a', '#141b1e'], prompt({ chevron: ['#ffffff', '#cfdedd'], cursor: ['#a8ecdc', '#4fb09d'] })),
+  // Not an app: the button in our dock that opens the launcher.
+  launcher: () => tile(['#94a6e2', '#36468f'], blocks(['#fffef9', '#d5d6e6'])),
 }
 
 for (const [name, draw] of Object.entries(icons)) {

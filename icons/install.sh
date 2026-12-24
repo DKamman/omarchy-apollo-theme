@@ -65,6 +65,8 @@ case $(omarchy default terminal 2>/dev/null || true) in
   *) terminal=foot ;;
 esac
 use terminal omarchy-terminal "$terminal"
+# Not an app: the launcher button in our own dock looks this name up.
+use launcher sea-glass-launcher
 
 # Apps we have not drawn yet keep Omarchy's own drawing, in this theme's colors.
 # As links, so they follow Omarchy's updates.
