@@ -15,6 +15,7 @@ SHELL_JSON="$HOME/.config/omarchy/shell.json"
 LOOKNFEEL="$HOME/.config/hypr/looknfeel.lua"
 FONT_RULE="$HOME/.config/fontconfig/conf.d/60-sea-glass.conf"
 GLOW=/usr/local/lib/sea-glass/inset-glow
+TEXT=/usr/local/lib/sea-glass/soft-text
 HOOK=/etc/pacman.d/hooks/sea-glass.hook
 BACKUP="$HOME/.local/state/sea-glass/backup"
 
@@ -123,13 +124,17 @@ omarchy dock visibility off >/dev/null
 
 # --------------------------------------------------------------- inset glow --
 # Omarchy draws the launcher, menus and dropdowns itself, so the glow on them
-# is a small addition to its own card component. This is the only system file
-# changed; a pacman hook adds it again after an Omarchy update.
-if ! cmp -s "$REPO/shell/inset-glow" "$GLOW" || ! cmp -s "$REPO/shell/sea-glass.hook" "$HOOK" || ! "$GLOW" check; then
-  say "Adding the inset glow to the launcher and dropdowns (needs sudo)"
+# is a small addition to its own card component, and the shade of small headings
+# a small edit where it is fixed. No other system files are changed; a pacman
+# hook does both again after an Omarchy update.
+if ! cmp -s "$REPO/shell/inset-glow" "$GLOW" || ! cmp -s "$REPO/shell/sea-glass.hook" "$HOOK" || ! "$GLOW" check ||
+  ! cmp -s "$REPO/shell/soft-text" "$TEXT" || ! "$TEXT" check; then
+  say "Adding the inset glow and lighter small headings to Omarchy's shell (needs sudo)"
   sudo install -Dm755 "$REPO/shell/inset-glow" "$GLOW" &&
     sudo install -Dm644 "$REPO/shell/sea-glass.hook" "$HOOK" &&
     sudo "$GLOW" apply || say "Skipped: the launcher and dropdowns get the glass without the inset glow"
+  sudo install -Dm755 "$REPO/shell/soft-text" "$TEXT" && sudo "$TEXT" apply ||
+    say "Skipped: small headings keep Omarchy's own grey"
 fi
 
 # -------------------------------------------------------------------- apps --

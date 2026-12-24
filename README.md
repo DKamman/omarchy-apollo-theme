@@ -29,7 +29,7 @@ cd omarchy-sea-glass-theme
 | Folder | What is in it |
 | --- | --- |
 | `theme/` | Colors, windows, shell surfaces, terminal, wallpaper |
-| `shell/` | The inset glow for Omarchy's own cards, and the hook that keeps it after updates |
+| `shell/` | The inset glow for Omarchy's own cards, lighter small headings, and the hook that keeps both after updates |
 | `plugins/` | One folder per shell plugin; the installer picks up every folder with a `manifest.json` |
 | `shaders/` | Uneven sea glass with refracted light. A proposal: the mockup runs it, the installer does not use it yet |
 | `apps/` | For later: one folder per app with its own `install.sh` and `uninstall.sh`, run by the main ones |
@@ -40,5 +40,6 @@ cd omarchy-sea-glass-theme
 ## Known limits
 
 - Hyprland draws the inset glow on windows only. For the launcher, menus, notifications and dropdowns, the installer adds a small marked block to one Omarchy file, `/usr/share/omarchy/shell/Ui/BorderSurface.qml`. That needs `sudo`. A pacman hook adds it again after an update, other themes don't show it, and `./uninstall.sh` takes it out. If a future Omarchy draws its cards differently, the block is skipped and only the glow is missing.
+- Omarchy fixes the grey of small headings in its panels in the code. The installer makes that a setting, `[glass] soft-text` in `shell.toml`, by editing those lines under `/usr/share/omarchy/shell`. Themes without the setting look as before, and the same hook and `./uninstall.sh` handle it.
 - The volume and brightness popup stays nearly solid: Omarchy fixes its opacity.
 - With no gap at the screen edge, the bar dropdowns also sit against the bar and the edge.

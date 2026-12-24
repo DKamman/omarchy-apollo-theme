@@ -2,9 +2,9 @@
 Type = Path
 Operation = Install
 Operation = Upgrade
-Target = usr/share/omarchy/shell/Ui/BorderSurface.qml
+Target = usr/share/omarchy/shell/*
 
 [Action]
-Description = Adding the Sea Glass inset glow to the Omarchy shell...
+Description = Adding the Sea Glass glow and lighter headings to the Omarchy shell...
 When = PostTransaction
-Exec = /usr/local/lib/sea-glass/inset-glow apply
+Exec = /bin/sh -c '/usr/local/lib/sea-glass/inset-glow apply; /usr/local/lib/sea-glass/soft-text apply'

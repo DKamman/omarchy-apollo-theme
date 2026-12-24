@@ -5,6 +5,9 @@
 [glass]
 # The white inset glow on cards; 0 turns it off. Read by shell/inset-glow.
 inset-glow = 0.16
+# How much darker than the text small headings are: 1 is as bright, and Omarchy's
+# own 1.4 is hard to read on glass above a white page. Read by shell/soft-text.
+soft-text = 1.1
 
 [bar]
 # Alpha companions (where present) range from 0 (invisible) to 1 (opaque).
