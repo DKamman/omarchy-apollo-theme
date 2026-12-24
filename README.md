@@ -31,6 +31,7 @@ cd omarchy-sea-glass-theme
 | `theme/` | Colors, windows, shell surfaces, terminal, wallpaper |
 | `shell/` | The inset glow for Omarchy's own cards, and the hook that keeps it after updates |
 | `plugins/` | One folder per shell plugin; the installer picks up every folder with a `manifest.json` |
+| `shaders/` | Uneven sea glass with refracted light. A proposal: the mockup runs it, the installer does not use it yet |
 | `apps/` | For later: one folder per app with its own `install.sh` and `uninstall.sh`, run by the main ones |
 | `fonts/` | The rule that gives the shell, and only the shell, Inter |
 | `design/mockup.html` | Clickable mockup; open it in a browser |

@@ -15,6 +15,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #7fd8c8;outline-offse
 .glass{--rim:rgba(255,255,255,.3);background:rgba(23,54,61,var(--tint));backdrop-filter:blur(var(--blur)) saturate(1.35) brightness(.88);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.35) brightness(.88);box-shadow:inset 0 0 20px rgba(255,255,255,calc(var(--glow)*2));border-radius:var(--r)}
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 .card{--rim:linear-gradient(45deg,rgba(255,255,255,.5),rgba(255,255,255,.12),rgba(255,255,255,.3))}
+.win,.glass{isolation:isolate}canvas.gl,canvas.rim{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;display:none}canvas.gl{z-index:-1}canvas.rim{z-index:3}
+[data-glass=sea] canvas,[data-glass=frost] canvas.gl{display:block}
+[data-glass=sea] :is(.glass,.term):not(#osd),[data-glass=frost] :is(.glass,.term):not(#osd){background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+[data-glass=sea] .glass:not(#osd){box-shadow:none}[data-glass=sea] .glass:not(#osd)::before,[data-glass=sea] .win::after{display:none}[data-glass=sea] .win{border-color:transparent}
 #shade{position:absolute;inset:0 0 auto;height:120px;background:linear-gradient(rgba(0,15,20,.72),rgba(0,15,20,.5) 28%,rgba(0,15,20,.2) 58%,rgba(0,15,20,.05) 82%,transparent);pointer-events:none}
 #bar{position:absolute;inset:0 0 auto;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;color:#fff;font-size:13px;z-index:20}
 #bar div{display:flex;align-items:center;gap:2px}#bar .mid{position:absolute;left:50%;transform:translateX(-50%)}
@@ -73,7 +77,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #tune h1{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:600}#tune h2{font-size:17px;margin:22px 0 10px;font-weight:600}#tune p{margin:0;font-size:16px;font-weight:400;color:#cfe3e1;max-width:62ch}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:0 15px;border-radius:8px;background:#1b3c44;font-size:15px}.chips button:hover{background:#2b5560}.chips button[aria-pressed=true]{background:#7fd8c8;color:#08181d;font-weight:600}
 #tune ul{margin:0;padding-left:1.1em;font-size:16px;font-weight:400;color:#cfe3e1;display:grid;gap:6px;max-width:62ch}
-.sl{display:grid;gap:10px}.sl label{display:grid;gap:2px;font-size:15px}.sl span{display:flex;justify-content:space-between}.sl output{color:#a6eee1;font-variant-numeric:tabular-nums}
+.sl{display:grid;gap:10px}.sl label[hidden]{display:none}.sl label{display:grid;gap:2px;font-size:15px}.sl span{display:flex;justify-content:space-between}.sl output{color:#a6eee1;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:32px;accent-color:#7fd8c8;margin:0}.btn{min-height:44px;padding:0 18px;border-radius:8px;background:#7fd8c8;color:#08181d;font-weight:600}
 @media(max-width:800px){#tune{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -94,12 +98,329 @@ input[type=range]{width:100%;height:32px;accent-color:#7fd8c8;margin:0}.btn{min-
 <div id="edge"></div><div id="dock" class="glass"></div><div id="tip" class="glass"></div><div id="menu" class="pop glass"></div>
 </div></div></div>
 <div id="now" aria-live="polite"></div>
-<section id="tune"><div><h1>Sea Glass, zoals het nu gebouwd is</h1><p>Maten, kleuren en gedrag komen uit de code op de hoofdbranch. Inhoud zoals netwerken, apps en het weer is verzonnen. Het matglas is benaderd in de browser en is nog niet vergeleken met een echte Omarchy-machine.</p>
+<section id="tune"><div><h1>Sea Glass, zoals het nu gebouwd is</h1><p>Maten, kleuren en gedrag komen uit de code op de hoofdbranch. Inhoud zoals netwerken, apps en het weer is verzonnen. De nieuwe zeeglas-shader is een voorstel en zit nog niet in de installatie. De mockup draait dezelfde shaderbestanden die Hyprland zou laden, maar er is nog niets op een echte Omarchy-machine getest.</p>
 <h2>Gebouwd</h2><div class="chips" id="done"></div>
 <h2>Gebouwd, maar nog niet mooi</h2><div class="chips" id="rough"></div>
 <h2>Nog niet gebouwd</h2><ul><li>Eigen vergrendelscherm. Nu is het dat van Omarchy, in onze kleuren.</li><li>Inlogscherm en LUKS-scherm. Daar staan nu alleen onze kleuren klaar.</li></ul>
 <h2>Wel in Omarchy, niet in deze mockup</h2><ul><li>De dropdowns voor camera, wereldklok en AI-agents. Ze gebruiken dezelfde glazen kaart.</li><li>Zwevende vensters, die van Omarchy een titelbalk krijgen.</li></ul></div>
-<div><h2 style="margin-top:0">Probeer andere waarden</h2><div class="sl" id="sl"></div><p style="margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" id="copy">Kopieer mijn waarden</button><span id="vals"></span></p></div></section>
+<div><h2 style="margin-top:0">Soort glas</h2><div class="chips" id="modes"></div><p id="mnote" style="margin-top:10px"></p><h2>Probeer andere waarden</h2><div class="sl" id="sl"></div><p style="margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" id="copy">Kopieer mijn waarden</button><span id="vals"></span></p></div></section>
+<script type="x-shader" id="sh-relief">
+// The surface of a piece of sea glass, shared by both shaders. All sizes are in
+// pixels on a 1x screen.
+#ifndef SG_SCALE
+#define SG_SCALE 1.0     // the monitor's scale
+#endif
+#ifndef SG_UNEVEN
+#define SG_UNEVEN 1.0    // how bumpy the surface is; 0 is flat glass
+#endif
+#ifndef SG_GRAIN
+#define SG_GRAIN 1.0     // size of the bumps
+#endif
+
+const vec2 SG_LIGHT = vec2(-0.451219, 0.892413); // the light direction Hyprland's own glass uses
+
+float sgHash(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+// Smooth noise: x is the height (0..1), yz its slope.
+vec3 sgNoise(vec2 p) {
+    vec2  i = floor(p), f = fract(p);
+    vec2  u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    vec2  du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+    float a = sgHash(i), b = sgHash(i + vec2(1.0, 0.0)), c = sgHash(i + vec2(0.0, 1.0)), d = sgHash(i + vec2(1.0));
+    float k = a - b - c + d;
+    return vec3(a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y, du * (vec2(b - a, c - a) + k * u.yx));
+}
+
+// Slow swells from wear, dents on top of those, and a sandy grain.
+vec3 sgRelief(vec2 px) {
+    vec2 p = px / SG_GRAIN;
+    p += (sgNoise(p / 46.0).yz) * 5.0;
+    vec3 swell = sgNoise(p / 58.0 + 7.3);
+    vec3 dent  = sgNoise(mat2(0.8, -0.6, 0.6, 0.8) * p / 17.0 + 3.1);
+    vec3 grain = sgNoise(mat2(0.6, 0.8, -0.8, 0.6) * p / 4.5);
+    dent.yz    = dent.yz * mat2(0.8, -0.6, 0.6, 0.8);
+    grain.yz   = grain.yz * mat2(0.6, 0.8, -0.8, 0.6);
+    return vec3(0.5 + (swell.x * 0.55 + dent.x * 0.35 + grain.x * 0.1 - 0.5) * SG_UNEVEN,
+                (swell.yz * 0.5 + dent.yz * 0.26 + grain.yz * 0.07) * SG_UNEVEN);
+}
+
+// Distance to the edge of a rounded box: negative inside. p is from its center.
+float sgBox(vec2 p, vec2 half_, float radius, float power) {
+    vec2  q = abs(p) - half_ + radius;
+    vec2  c = max(q, vec2(0.0));
+    float corner = c.x > 0.0 && c.y > 0.0 ? pow(pow(c.x, power) + pow(c.y, power), 1.0 / power) : max(c.x, c.y);
+    return corner + min(max(q.x, q.y), 0.0) - radius;
+}
+
+// Which way is out. A wide smooth corner keeps creases out of the diagonal.
+vec2 sgOutward(vec2 p, vec2 half_, float width) {
+    vec2 d = max(vec2(width) - (half_ - abs(p)), vec2(0.0));
+    return sign(p) * d / max(length(d), 0.0001);
+}
+</script>
+<script type="x-shader" id="sh-rim">
+// The light caught in the rim. No line around the edge: the bumps bend light
+// inward by different amounts, so the glow is wide in one place, thin in the
+// next, and glints where a bump faces the light.
+float sgRim(vec2 px, float depth, vec2 outward, float range) {
+    vec3  relief = sgRelief(px);
+    float reach  = range * mix(1.0, 0.35 + 1.5 * relief.x, min(SG_UNEVEN, 1.0));
+    float fall   = pow(clamp(1.0 - depth / reach, 0.0, 1.0), 2.4);
+    vec2  slope  = outward * 0.9 + relief.yz * 0.9;
+    float lit    = dot(slope, SG_LIGHT);
+    // The far side glows too: light that went in at the top comes out there.
+    float light  = 0.42 + 0.75 * max(lit, 0.0) + 0.4 * max(-lit, 0.0);
+    vec3  normal = normalize(vec3(outward * fall * 1.5 + relief.yz * 0.8, 1.0));
+    float glint  = pow(max(dot(normal, normalize(vec3(SG_LIGHT * 0.9, 1.0))), 0.0), 26.0);
+    float skin   = (1.0 - smoothstep(0.0, 1.6, depth)) * light * (0.5 + relief.x);
+    return fall * light + glint * fall * 0.9 + skin * 0.9;
+}
+</script>
+<script type="x-shader" id="sh-body">
+#version 300 es
+#define ALLOW_INCLUDES
+#extension GL_ARB_shading_language_include : enable
+// Sea Glass, the frosted body. Takes the place of Hyprland's "acrylic" blur,
+// because that one is told the shape of the window it is drawn for. What is
+// behind the glass is already blurred here; this bends it through the relief.
+precision highp float;
+
+in vec2           v_texcoord;
+uniform sampler2D tex;
+
+uniform int   acrylicEnabled; // 0 for the shell's panels: Hyprland does not know their shape
+uniform vec4  acrylicExtent;
+uniform float acrylicRadius;
+uniform float acrylicRoundingPower;
+uniform float acrylicRefraction;
+uniform float acrylicBulb;
+uniform float noise;
+uniform float brightness;
+
+#include "defines.h"
+#if USE_CM
+uniform int sourceTF;
+uniform int targetTF;
+#include "CM.glsl"
+#endif
+#include "blurFinish.glsl"
+
+//@relief
+
+layout(location = 0) out vec4 fragColor;
+
+void main() {
+    vec2  px     = gl_FragCoord.xy / SG_SCALE;
+    vec3  relief = sgRelief(px);
+    vec2  bend   = relief.yz * 22.0;
+    float edge   = 0.0;
+
+    if (acrylicEnabled != 0) {
+        vec2  halfSize = acrylicExtent.zw * 0.5;
+        vec2  p        = gl_FragCoord.xy - acrylicExtent.xy - halfSize;
+        float bulb     = max(acrylicBulb, 1.0);
+        float depth    = -sgBox(p, halfSize, acrylicRadius, max(acrylicRoundingPower, 1.0));
+        relief         = sgRelief((p + halfSize) / SG_SCALE);
+        bend           = relief.yz * 22.0;
+        edge           = 1.0 - smoothstep(0.0, bulb * (0.55 + 0.9 * relief.x), depth);
+        // Glass is rounded off at its rim, and shows what lies further inward there.
+        bend -= sgOutward(p, halfSize, bulb) * edge * edge * acrylicRefraction / SG_SCALE * (0.4 + 1.2 * relief.x);
+    }
+
+    vec2 stepX = dFdx(v_texcoord) * SG_SCALE, stepY = dFdy(v_texcoord) * SG_SCALE;
+    // Sand-blasted skin: every point scatters a little, more in the rough patches.
+    float turn = sgHash(gl_FragCoord.xy) * 6.2832, spread = mix(1.5, 7.0, smoothstep(0.35, 0.65, relief.x)) * min(SG_UNEVEN, 1.0);
+    vec4  color = vec4(0.0);
+    for (int i = 0; i < 4; ++i) {
+        vec2 at = bend + vec2(cos(turn), sin(turn)) * spread;
+        color += texture(tex, clamp(v_texcoord + at.x * stepX + at.y * stepY, vec2(0.0), vec2(1.0))) * 0.25;
+        turn += 1.5708;
+    }
+
+    // Slopes that face the light pass more of it on.
+    color.rgb *= 1.0 + dot(relief.yz, SG_LIGHT) * 0.10 + edge * 0.25;
+
+    fragColor = blurFinish(color, v_texcoord, noise, brightness
+#if USE_CM
+                           ,
+                           sourceTF, targetTF, convertMatrix, srcTFRange, dstTFRange
+#endif
+    );
+}
+</script>
+<script type="x-shader" id="sh-glow">
+#version 300 es
+#define ALLOW_INCLUDES
+#extension GL_ARB_shading_language_include : enable
+// Sea Glass, the rim of a window. Takes the place of Hyprland's inner glow and
+// keeps its settings: decoration.glow color and range.
+#include "defines.h"
+precision highp float;
+
+in vec4 v_color;
+in vec2 v_texcoord;
+
+uniform vec4  colorSRGB;
+uniform vec2  fullSize;
+uniform float radius;
+uniform float roundingPower;
+uniform float range;
+uniform vec4  gradient[10];
+uniform vec4  gradient2[10];
+uniform int   gradientLength;
+uniform int   gradient2Length;
+uniform float angle;
+uniform float angle2;
+uniform float gradientLerp;
+uniform float alpha;
+
+#include "cm_helpers.glsl"
+#include "gradient.glsl"
+
+//@relief
+//@rim
+
+layout(location = 0) out vec4 fragColor;
+#if USE_MIRROR
+layout(location = 1) out vec4 mirrorColor;
+#endif
+
+void main() {
+    vec4 color = v_color;
+    if (gradientLength > 0 || gradient2Length > 0)
+        color = getColorForCoord(v_texcoord, gradientLength, gradient, angle, gradient2Length, gradient2, angle2, gradientLerp);
+
+    vec2  halfSize = fullSize * 0.5, p = (fullSize * v_texcoord - halfSize) * vec2(1.0, -1.0); // y up, like SG_LIGHT
+    float depth    = -sgBox(p, halfSize, radius, max(roundingPower, 1.0));
+    if (depth <= 0.0)
+        discard;
+
+    float rim = sgRim((p + halfSize) / SG_SCALE, depth / SG_SCALE, sgOutward(p, halfSize, range * 1.5), range / SG_SCALE);
+    float a   = clamp(color.a * alpha * rim, 0.0, 1.0);
+    fragColor = vec4(color.rgb * a, a);
+#if USE_MIRROR
+    mirrorColor = vec4(colorSRGB.rgb * a, a);
+#endif
+}
+</script>
+<script type="x-shader" id="sh-frost">
+// Frost shader from Hyprland 0.57.2, shortened.
+// BSD 3-Clause License
+// 
+// Copyright (c) 2022-2026, vaxerski
+// All rights reserved.
+// 
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are met:
+// 
+// 1. Redistributions of source code must retain the above copyright notice, this
+//    list of conditions and the following disclaimer.
+// 
+// 2. Redistributions in binary form must reproduce the above copyright notice,
+//    this list of conditions and the following disclaimer in the documentation
+//    and/or other materials provided with the distribution.
+// 
+// 3. Neither the name of the copyright holder nor the names of its
+//    contributors may be used to endorse or promote products derived from
+//    this software without specific prior written permission.
+// 
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+// AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+// IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+// DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+// FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+// DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+// SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+// CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+// OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+in vec2           v_texcoord;
+uniform sampler2D tex;
+
+uniform float     noise;
+uniform float     brightness;
+uniform float     glassRefraction;
+uniform float     glassSize;
+uniform float     glassRoughness;
+uniform vec2      glassPosition;
+
+
+#define hash bfHash
+vec4 glassFinish(vec2 n){n/=max(1.,length(n));vec2 st=n.x*dFdx(v_texcoord)+n.y*dFdy(v_texcoord);vec4 c=texture(tex,clamp(v_texcoord+glassRefraction*st,vec2(0),vec2(1)));c.rgb*=1.+dot(n,vec2(-.451219,.892413))*glassRoughness*.12;return blurFinish(c,v_texcoord,noise,brightness);}
+
+layout(location = 0) out vec4 fragColor;
+
+vec2 frostRandom(vec2 cell) {
+    return vec2(hash(cell + vec2(13.37, 71.91)), hash(cell + vec2(83.17, 29.53)));
+}
+
+vec2 frostWarp(vec2 position) {
+    const vec2 DIRECTION_1 = vec2(1.73, -1.21);
+    const vec2 DIRECTION_2 = vec2(1.11, 1.87);
+    const vec2 DIRECTION_3 = vec2(-2.19, 0.83);
+
+    vec2 warp = vec2(sin(dot(position, DIRECTION_1) + 0.7), cos(dot(position, DIRECTION_2) + 1.9));
+    warp += vec2(cos(dot(position, DIRECTION_3) + 2.8), sin(dot(position, DIRECTION_1 - DIRECTION_2) + 4.1)) * 0.45;
+    return warp * 0.16;
+}
+
+void frostCellular(vec2 position, out vec2 nearestOffset, out vec2 secondOffset) {
+    vec2  baseCell       = floor(position);
+    float nearestDistance = 1e10;
+    float secondDistance  = 1e10;
+
+    nearestOffset = vec2(0.0);
+    secondOffset  = vec2(0.0);
+
+    for (int y = -1; y <= 1; ++y) {
+        for (int x = -1; x <= 1; ++x) {
+            vec2 cell   = baseCell + vec2(float(x), float(y));
+            vec2 center = cell + mix(vec2(0.16), vec2(0.84), frostRandom(cell));
+            vec2 offset = position - center;
+            float distance = dot(offset, offset);
+
+            if (distance < nearestDistance) {
+                secondDistance = nearestDistance;
+                secondOffset   = nearestOffset;
+                nearestDistance = distance;
+                nearestOffset   = offset;
+            } else if (distance < secondDistance) {
+                secondDistance = distance;
+                secondOffset   = offset;
+            }
+        }
+    }
+}
+
+vec2 frostGradient(vec2 position) {
+    position += frostWarp(position);
+
+    vec2 nearestOffset;
+    vec2 secondOffset;
+    frostCellular(position, nearestOffset, secondOffset);
+
+    float boundary = length(secondOffset) - length(nearestOffset);
+    float seamWidth = 0.028 + fwidth(boundary) * 1.5;
+    float seam = 1.0 - smoothstep(0.0, seamWidth, boundary);
+
+    vec2 seamDirection = secondOffset - nearestOffset;
+    seamDirection /= max(length(seamDirection), 0.0001);
+
+    vec2 grain = vec2(sin(dot(position, vec2(2.61, -1.43))), cos(dot(position, vec2(1.19, 2.37)))) * 0.09;
+    return nearestOffset * 0.34 + grain + seamDirection * seam * 0.55;
+}
+
+void main() {
+    vec2 position = (gl_FragCoord.xy - glassPosition) / glassSize;
+    vec2 gradient = frostGradient(position);
+    fragColor = glassFinish(gradient);
+}
+</script>
 <script>
 {
 const $=s=>document.querySelector(s),ic=(c,p)=>`<svg viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="9" fill="${c}"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</g></svg>`;
@@ -134,7 +455,7 @@ function open(a,fresh){const w=!fresh&&ids().find(k=>(ws[k]||[]).includes(a));if
 function shut(){$('#scrim').classList.remove('open');mark('');document.querySelectorAll('.pop.open').forEach(p=>p.classList.remove('open'));document.querySelectorAll('#bar [aria-expanded]').forEach(b=>b.setAttribute('aria-expanded',false))}
 function toggle(id,b){const o=$(id).classList.contains('open');shut();if(!o)openPop(id.slice(1),b);return !o}
 function openPop(id,b){shut();const p=$('#'+id);p.classList.add('open');b=b||$(`#bar [data-p="${id}"]`);if(b)b.setAttribute('aria-expanded',true);
- if(['launch','apps','clip','emo','pol'].includes(id))$('#scrim').classList.add('open');
+ if(['launch','apps','clip','emo','pol'].includes(id))$('#scrim').classList.add('open'),p.dataset.dim=1;
  if(id=='launch')menu('root');if(id=='apps'){$('#aq').value='';apps()}mark(id);const f=p.querySelector('.fld:not([readonly])');if(f&&matchMedia('(hover:hover)').matches)f.focus({preventScroll:true})}
 const I={wifi:['Wifi','<path d="M3 9.500a13 13 0 0118 0M6.500 13a8 8 0 0111 0M10 16.500a3 3 0 014 0M12 20h0"/>'],bt:['Bluetooth','<path d="M7 7.500l10 9-5 4v-17l5 4-10 9"/>'],wea:['Weer','<circle cx="9" cy="9" r="3.500"/><path d="M9 2.500v1M2.500 9h1M4.500 4.500l.7.7M13.500 4.500l-.7.7M8 19h9.500a3.500 3.500 0 000-7 5 5 0 00-9.300 1.300A2.900 2.900 0 008 19z"/>'],mon:['Beeldscherm','<rect x="3" y="4.500" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.500V20"/>'],bat:['Batterij 82%','<rect x="2" y="7.500" width="17" height="9" rx="2.500"/><path d="M22 11v2"/><path d="M5 10.500h9v3H5z" fill="currentColor"/>'],vol:['Audio','<path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM15.500 9a4.500 4.500 0 010 6M18 6.500a8 8 0 010 11"/>']};
 const svg=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,barBtn=k=>`<button data-p="${k}" aria-label="${I[k][0]}" aria-expanded="false">${svg(I[k][1])}</button>`;
@@ -202,12 +523,68 @@ $('#dock').addEventListener('mouseenter',()=>{hover=true;clearTimeout(timer);hel
 $('#dock').addEventListener('mouseleave',()=>{hover=false;$('#tip').style.display='none';peek($('#menu').classList.contains('open')?4000:400)});
 $('#edge').addEventListener('mouseenter',()=>peek(1200));
 addEventListener('keydown',e=>{if(e.key=='Escape')shut()});
-const S=[['tint','Dekking van het glas',10,90,60,'%',v=>v/100],['blur','Blur',0,50,22,' px',v=>v+'px'],['glow','Witte gloed',0,40,16,'%',v=>v/100],['r','Hoeken',0,20,10,' px',v=>v+'px'],['gap','Ruimte tussen vensters',0,16,4,' px',v=>v+'px']];
-$('#sl').innerHTML=S.map(([i,n,a,b,v,u])=>`<label for="s-${i}"><span>${n}<output id="o-${i}">${v}${u}</output></span><input type="range" id="s-${i}" min="${a}" max="${b}" value="${v}"></label>`).join('');
-for(const[i,,,,,u,f]of S)$('#s-'+i).addEventListener('input',e=>{$('#o-'+i).textContent=e.target.value+u;document.documentElement.style.setProperty('--'+i,f(e.target.value))});
+const MODES={sea:['Zeeglas-shader','Onze eigen shader. Het oppervlak golft en heeft deukjes, de achtergrond buigt mee en het randlicht is overal anders. In de terminal buigt ook de achtergrond langs de rand mee. Bij launcher, dropdowns en dock kan daar alleen het randlicht, omdat Hyprland hun vorm niet kent.'],frost:['Frost van Hyprland','Wat nu in het thema zit: Hyprlands eigen matglas met een gelijkmatige witte gloed.'],flat:['Gladde blur','Een gewone, gelijkmatige blur, zoals de mockup eerst liet zien.']};
+function setMode(m){if(!Glass)m='flat';mode=m;$('#desk').dataset.glass=m;document.querySelectorAll('[data-g2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g2==m));$('#mnote').textContent=Glass?MODES[m][1]:'Deze browser ondersteunt geen WebGL 2, dus je ziet alleen de gladde blur.';document.querySelectorAll('[data-sea]').forEach(e=>e.hidden=m!='sea');redraw(100)}
+$('#modes').innerHTML=Object.entries(MODES).map(([i,[n]])=>`<button data-g2="${i}" aria-pressed="false">${n}</button>`).join('');
+const S=[['uneven','Oneffenheid',0,200,100,'%',v=>v/100],['grain','Grootte van de deukjes',50,250,100,'%',v=>v/100],['bend','Lichtbreking bij de rand (terminal)',0,40,18,' px',v=>+v],['tint','Dekking van het glas',10,90,60,'%',v=>v/100],['blur','Blur',0,50,22,' px',v=>v+'px'],['glow','Randlicht',0,100,42,'%',v=>v/100],['r','Hoeken',0,20,10,' px',v=>v+'px'],['gap','Ruimte tussen vensters',0,16,4,' px',v=>v+'px']];
+$('#sl').innerHTML=S.map(([i,n,a,b,v,u])=>`<label for="s-${i}" ${["uneven","grain","bend"].includes(i)?"data-sea":""}><span>${n}<output id="o-${i}">${v}${u}</output></span><input type="range" id="s-${i}" min="${a}" max="${b}" value="${v}"></label>`).join('');
+for(const[i,,,,,u,f]of S)$('#s-'+i).addEventListener('input',e=>{$('#o-'+i).textContent=e.target.value+u;const v=f(e.target.value);if(i in O)O[i]=parseFloat(v);document.documentElement.style.setProperty('--'+i,i=='glow'?v*.38:v);redraw(50)});
 $('#copy').addEventListener('click',async()=>{const t=S.map(([i,n,,,,u])=>`${n}: ${$('#s-'+i).value}${u}`).join(', ');try{await navigator.clipboard.writeText(t);$('#vals').textContent='Gekopieerd. Plak ze in de chat.'}catch{$('#vals').textContent=t}});
 const tick=()=>$('#clock').textContent=new Date().toLocaleString('nl-NL',{weekday:'long',hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,5e3);
-const size=()=>{k=Math.max(.6,Math.min($('#view').clientWidth/1440,(innerHeight-110)/810));k=Math.max(k,Math.min($('#view').clientWidth/1440,1));$('#desk').style.transform=`scale(${k})`;$('#fit').style.cssText=`width:${1440*k}px;height:${810*k}px;margin:0 auto`};size();addEventListener('resize',size);
-draw();mark('');peek(6000);
+const size=()=>{k=Math.max(.6,Math.min($('#view').clientWidth/1440,(innerHeight-110)/810));k=Math.max(k,Math.min($('#view').clientWidth/1440,1));$('#desk').style.transform=`scale(${k})`;$('#fit').style.cssText=`width:${1440*k}px;height:${810*k}px;margin:0 auto`;setTimeout(()=>redraw())};size();addEventListener('resize',size);
+// ---- glass: runs the theme's own shader files on a drawing of the desktop
+const Glass=(()=>{
+const T=id=>document.getElementById(id).textContent.trim(),strip=s=>s.replace(/^#version.*$/m,'').replace(/^#(include|extension|define ALLOW_INCLUDES).*$/gm,'');
+const c=document.createElement('canvas'),gl=c.getContext('webgl2',{premultipliedAlpha:true,preserveDrawingBuffer:true,antialias:false});
+if(!gl)return null;
+const head='#version 300 es\nprecision highp float;\nuniform float uScale,uUneven,uGrain;\n#define SG_SCALE uScale\n#define SG_UNEVEN uUneven\n#define SG_GRAIN uGrain\n#define USE_CM 0\n#define USE_MIRROR 0\n';
+const fin='float bfHash(vec2 p){vec3 q=fract(vec3(p.xyx)*1689.1984);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}\nvec4 blurFinish(vec4 c,vec2 uv,float n,float b){c.rgb+=(bfHash(uv)-.5)*n*c.a;c.rgb*=min(1.,b);return c;}\n';
+const relief=T('sh-relief'),rim=T('sh-rim');
+const vert='#version 300 es\nuniform vec4 uBox;uniform float uFlip;out vec2 v_texcoord;out vec4 v_color;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);v_color=vec4(1);v_texcoord=uBox.xy+vec2(q.x,mix(q.y,1.-q.y,uFlip))*uBox.zw;gl_Position=vec4(q*2.-1.,0,1);}';
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+const prog=f=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vert));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};return{p,u:n=>u[n]??(u[n]=gl.getUniformLocation(p,n))}};
+const P={sea:prog(head+fin+strip(T('sh-body')).replace('//@relief',()=>relief)),
+ rim:prog(head+'vec4 getColorForCoord(vec2 a,int b,vec4 c[10],float d,int e,vec4 f[10],float g,float h){return c[0];}\n'+strip(T('sh-glow')).replace('//@relief',()=>relief).replace('//@rim',()=>rim)),
+ frost:prog(head+fin+T('sh-frost')),
+ blur:prog(head+'in vec2 v_texcoord;uniform sampler2D tex;uniform vec2 dir;uniform float sig,sat;out vec4 o;void main(){vec4 s=vec4(0);float w=0.;int n=int(ceil(sig*2.5));for(int i=-n;i<=n;i++){float g=exp(-.5*float(i*i)/max(sig*sig,.01));s+=texture(tex,v_texcoord+dir*float(i))*g;w+=g;}s/=w;float y=dot(s.rgb,vec3(.2126,.7152,.0722));o=vec4(mix(vec3(y),s.rgb,sat),1);}')};
+const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
+const Q=4,W=1440/Q,H=Math.round(810/Q),src=tex(),A=tex(),B=tex(),fb=gl.createFramebuffer();for(const t of[A,B]){gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null)}
+function use(p,w,h,box,flip,u){gl.useProgram(p.p);gl.viewport(0,0,w,h);gl.uniform4fv(p.u('uBox'),box);gl.uniform1f(p.u('uFlip'),flip);for(const k in u){const v=u[k],l=p.u(k);if(l)Array.isArray(v)?gl['uniform'+v.length+'f'](l,...v):k=='acrylicEnabled'||k=='gradientLength'?gl.uniform1i(l,v):gl.uniform1f(l,v)}gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+return{canvas:c,
+ // scene: a 2d canvas in desktop pixels
+ blur(scene,sigma){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.bindTexture(gl.TEXTURE_2D,src);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,scene);const s=sigma/Q;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);for(const[from,to,d,sat]of[[src,A,[1/W,0],1],[A,B,[0,1/H],1.35]]){gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,to,0);gl.bindTexture(gl.TEXTURE_2D,from);use(P.blur,W,H,[0,0,1,1],0,{dir:d,sig:s,sat})}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,B)},
+ size(w,h){if(c.width!=w||c.height!=h){c.width=w;c.height=h}gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)},
+ body(kind,b,s,o){use(P[kind],c.width,c.height,[b.x/1440,b.y/810,b.w/1440,b.h/810],1,{uScale:s,uUneven:o.uneven,uGrain:o.grain,noise:.03,brightness:.85,acrylicEnabled:o.shape?1:0,acrylicExtent:[0,0,c.width,c.height],acrylicRadius:o.r*s,acrylicRoundingPower:o.pow,acrylicRefraction:o.bend*s,acrylicBulb:26*s,glassRefraction:5*s,glassSize:8*s,glassRoughness:.25,glassPosition:[0,0]})},
+ rim(s,o){use(P.rim,c.width,c.height,[0,0,1,1],1,{uScale:s,uUneven:o.uneven,uGrain:o.grain,fullSize:[c.width,c.height],radius:o.r*s,roundingPower:o.pow,range:o.range*s,gradientLength:1,'gradient[0]':[1,1,1,o.glow],alpha:1})}};
+})();
+const O={tint:.6,blur:22,glow:.42,r:10,uneven:1,grain:1,bend:18};let mode=Glass?'sea':'flat';
+const wallImg=new Image();wallImg.src=getComputedStyle(document.documentElement).getPropertyValue('--wall').trim().replace(/^url\(["']?|["']?\)$/g,'');
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},low=mk(1440,810),high=mk(1440,810);
+const boxOf=e=>{const r=e.getBoundingClientRect(),d=$('#desk').getBoundingClientRect();return{x:(r.left-d.left)/k,y:(r.top-d.top)/k,w:r.width/k,h:r.height/k}};
+// Windows as seen through frosted glass: their planes, and text as grey bars.
+function paint(x,el,off){const go=n=>{if(n.nodeType==3){if(!n.data.trim())return;const r=document.createRange();r.selectNodeContents(n);x.fillStyle=getComputedStyle(n.parentElement).color;x.globalAlpha=.5;for(const q of r.getClientRects()){const d=off;x.fillRect((q.left-d.left)/k,(q.top-d.top)/k+q.height/k*.28,q.width/k,q.height/k*.44)}x.globalAlpha=1;return}
+ if(n.nodeType!=1||n.tagName=='CANVAS')return;const s=getComputedStyle(n);if(n.tagName!='svg'&&s.backgroundColor!='rgba(0, 0, 0, 0)'){const b=boxOf(n);x.fillStyle=s.backgroundColor;x.beginPath();x.roundRect(b.x,b.y,b.w,b.h,parseFloat(s.borderTopLeftRadius)||0);x.fill()}
+ if(n.tagName=='svg'){const b=boxOf(n);x.fillStyle=n.querySelector('[fill^="#"]')?.getAttribute('fill')||s.color;x.globalAlpha=.8;x.fillRect(b.x,b.y,b.w,b.h);x.globalAlpha=1;return}
+ n.childNodes.forEach(go)};go(el)}
+function sheet(e,cls){let c=e.querySelector(':scope>canvas.'+cls);if(!c){c=document.createElement('canvas');c.className=cls;c.setAttribute('aria-hidden','true');e.prepend(c)}return c}
+function pane(e,kind){const b=boxOf(e);if(b.w<4||b.h<4||b.x>1440||b.x+b.w<0)return;const s=Math.min(2,Math.max(1,devicePixelRatio*k)),w=Math.round(b.w*s),h=Math.round(b.h*s),win=kind=='term'||kind=='win',st=getComputedStyle(e),o={...O,r:parseFloat(st.borderTopLeftRadius)||0,pow:win?2.6:2,shape:kind=='term',range:Math.min(win?16:15,b.h/3)};
+ if(kind!='win'){const c=sheet(e,'gl');c.width=w;c.height=h;const x=c.getContext('2d');Glass.size(w,h);Glass.body(mode=='sea'?'sea':'frost',b,s,o);x.drawImage(Glass.canvas,0,0);if(e.dataset.dim){x.fillStyle='rgba(4,20,26,.25)';x.fillRect(0,0,w,h)}
+  x.fillStyle=kind=='term'?`rgba(16,41,47,${Math.min(1,O.tint+.06)})`:`rgba(23,54,61,${O.tint})`;x.fillRect(0,0,w,h);if(mode=='sea'&&!win){Glass.size(w,h);Glass.rim(s,o);x.drawImage(Glass.canvas,0,0)}}
+ if(win){const c=sheet(e,'rim');c.width=mode=='sea'?w:1;c.height=mode=='sea'?h:1;if(mode=='sea'){Glass.size(w,h);Glass.rim(s,{...o,glow:o.glow*(e.classList.contains('on')?1:.6)});c.getContext('2d').drawImage(Glass.canvas,0,0)}}}
+function render(){if(!Glass||!wallImg.complete||!wallImg.naturalWidth)return;$('#desk').dataset.glass=mode;if(mode=='flat')return;
+ const x=low.getContext('2d'),q=Math.max(1440/wallImg.naturalWidth,810/wallImg.naturalHeight),iw=wallImg.naturalWidth*q,ih=wallImg.naturalHeight*q;x.drawImage(wallImg,(1440-iw)/2,(810-ih)/2,iw,ih);const g=x.createLinearGradient(0,0,0,120);[[0,.72],[.28,.5],[.58,.2],[.82,.05],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(0,15,20,${a})`));x.fillStyle=g;x.fillRect(0,0,1440,120);
+ const wins=[...document.querySelectorAll('.win')].filter(e=>{const b=boxOf(e);return b.x<1439&&b.x+b.w>1});
+ Glass.blur(low,O.blur);wins.filter(e=>e.classList.contains('term')).forEach(e=>pane(e,'term'));
+ const y=high.getContext('2d'),d=$('#desk').getBoundingClientRect();y.drawImage(low,0,0);for(const e of wins){const b=boxOf(e),c=e.querySelector(':scope>canvas.gl');if(c)y.drawImage(c,b.x,b.y,b.w,b.h);paint(y,e,d)}
+ Glass.blur(high,O.blur);document.querySelectorAll('.glass:not(#osd)').forEach(e=>{if(e.offsetParent!==null||e.offsetWidth)pane(e,'card')});
+ wins.filter(e=>!e.classList.contains('term')).forEach(e=>pane(e,'win'));
+ const lk=$('#lock.open .glass');if(lk){y.filter='none';y.drawImage(low,0,0);Glass.blur(high,48);pane(lk,'card')}}
+let until=0,busy=false;function redraw(ms=0){until=Math.max(until,performance.now()+ms);if(busy)return;busy=true;requestAnimationFrame(function f(){render();if(performance.now()<until)requestAnimationFrame(f);else busy=false})}
+wallImg.decode().then(()=>redraw());
+draw();mark('');peek(6000);redraw(700);
+new MutationObserver(l=>{if(l.some(m=>m.target.nodeName!='CANVAS'&&(m.type!='childList'||[...m.addedNodes,...m.removedNodes].some(n=>n.nodeName!='CANVAS'))))redraw(650)}).observe($('#desk'),{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('[data-g2]');if(b)setMode(b.dataset.g2)});setMode(mode);
 }
 </script></body></html>
