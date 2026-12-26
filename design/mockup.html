@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><title>Sea Glass-mockup voor Omarchy</title>
-<meta name="claude:search" content="Klikbare mockup van het thema Sea Glass voor Omarchy, zoals het nu gebouwd is: vensters, taakbalk, launcher, alle hoofdmenu’s en dropdowns, dock met workspaces, meldingen en vergrendelscherm. Naast het huidige glas is er een prototype van versie 2, met een regelaar voor de dikte. Met een lijst van wat af is, wat nog niet mooi is en wat nog gebouwd moet worden.">
+<meta name="claude:search" content="Klikbare mockup van het thema Sea Glass voor Omarchy, zoals het nu gebouwd is: vensters, taakbalk, launcher, alle hoofdmenu’s en dropdowns, dock met workspaces, meldingen en vergrendelscherm. Elk venster heeft een glazen balk met knoppen om te minimaliseren, te laten zweven, te maximaliseren en te sluiten. Het glas is versie 2, met een regelaar voor de dikte; versie 1 is ernaast te bekijken. Met een lijst van wat af is, wat nog niet mooi is en wat nog gebouwd moet worden.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap">
 <style>
@@ -18,21 +18,26 @@ button:focus-visible,input:focus-visible{outline:2px solid #7fd8c8;outline-offse
 .card{--rim:linear-gradient(45deg,rgba(255,255,255,.5),rgba(255,255,255,.12),rgba(255,255,255,.3))}
 .win,.glass{isolation:isolate}canvas.gl{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;display:none}canvas.gl{z-index:-1}
 [data-glass=sea] canvas,[data-glass=frost] canvas.gl{display:block}
-[data-glass=sea] :is(.glass,.term):not(#osd),[data-glass=frost] :is(.glass,.term):not(#osd){background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-[data-glass=sea] .glass:not(#osd){box-shadow:none}[data-glass=sea] :is(.drop,#launch,#apps,#clip,#emo,#pol){box-shadow:0 8px 23px rgba(0,0,0,.56)!important}[data-glass=sea] .glass:not(#osd),[data-glass=sea] .win{--rim:linear-gradient(225deg,rgba(255,246,232,.42),rgba(255,246,232,.13) 38%,rgba(255,255,255,.07))}[data-glass=sea] .win{border-color:transparent}[data-glass=sea] .win::after{inset:-1px;padding:1px;box-shadow:none;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+[data-glass=sea] :is(.glass,.win):not(#osd),[data-glass=frost] :is(.glass,.win):not(#osd){background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+[data-glass=sea] .glass:not(#osd){box-shadow:none}[data-glass=sea] :is(.drop,#launch,#apps,#clip,#emo,#pol){box-shadow:0 8px 23px rgba(0,0,0,.56)!important}[data-glass=sea] .glass:not(#osd),[data-glass=sea] .win{--rim:linear-gradient(225deg,rgba(255,246,232,.42),rgba(255,246,232,.13) 38%,rgba(255,255,255,.07))}[data-glass=sea] .win{border:0}[data-glass=sea] .win::after{inset:0;padding:1px;box-shadow:none;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 #shade{position:absolute;inset:0 0 auto;height:120px;background:linear-gradient(rgba(0,15,20,.72),rgba(0,15,20,.5) 28%,rgba(0,15,20,.2) 58%,rgba(0,15,20,.05) 82%,transparent);pointer-events:none}
 #bar{position:absolute;inset:0 0 auto;height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;color:#fff;font-size:13px;z-index:20}
 #bar div{display:flex;align-items:center;gap:2px}#bar .mid{position:absolute;left:50%;transform:translateX(-50%)}
 #bar button{height:22px;min-width:28px;padding:0 6px;border-radius:6px;display:grid;place-items:center}#bar button:hover,#bar button[aria-expanded=true]{background:var(--hov)}
 svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 #wins{position:absolute;inset:26px 0 0;transition:transform .55s cubic-bezier(.25,.9,.3,1)}
-#wins.float .win:first-child{grid-column:1/-1}#wins.float .term{position:absolute;left:430px;top:200px;width:580px;height:330px}
+/* A window is one pane of glass; the bar and the app lie on it. */
+.win.fl{position:absolute;z-index:2}.win.max{position:absolute;inset:0;z-index:3}
+.tbar{flex:none;height:30px;display:flex;align-items:center;gap:8px;padding:0 10px;color:rgba(255,255,255,.9);font-size:13px;line-height:1;touch-action:none}.win:not(.on) .tbar{color:rgba(255,255,255,.6)}
+.tbar>svg{width:18px;height:18px;flex:none}.tbar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.btns{display:flex;gap:6px;flex:none;margin-right:-4px}.btns button{width:22px;height:22px;border-radius:6px;display:grid;place-items:center}.btns button:hover{background:rgba(108,114,116,.3)}.btns svg{width:12px;height:12px;fill:none;stroke:currentColor;display:block}
+.body{flex:1;display:flex;flex-direction:column;overflow:hidden}
 .ws{position:absolute;inset:0;overflow:hidden;display:grid;gap:var(--gap)}.ws.n2{grid-template-columns:1.45fr 1fr}.ws.n3{grid-template-columns:1.45fr 1fr;grid-template-rows:1fr 1fr}.ws.n3>:first-child{grid-row:span 2}
-.win{border-radius:var(--r);corner-shape:superellipse(1.38);box-shadow:0 8px 23px rgba(0,0,0,.3);overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column}
+.win{border-radius:var(--r);corner-shape:superellipse(1.38);box-shadow:0 8px 23px rgba(0,0,0,.3);overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;background:rgba(18,20,21,calc(var(--tint) + .06));backdrop-filter:blur(var(--blur)) saturate(1.35) brightness(.88);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.35) brightness(.88)}
 .win.on{z-index:1;box-shadow:0 8px 23px rgba(0,0,0,.56);border-color:rgba(255,255,255,.4)}
 .win::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 22px rgba(255,255,255,calc(var(--glow)*1.5))}.win.on::after{box-shadow:inset 0 0 22px rgba(255,255,255,calc(var(--glow)*2.75))}
 .solid{background:#f7f9f9;color:#1c2b2f}.dark{background:#14242a}
-.term{font:400 14px/1.6 "JetBrains Mono",monospace;padding:16px 18px;background:rgba(18,20,21,calc(var(--tint) + .06));backdrop-filter:blur(var(--blur)) saturate(1.35) brightness(.88);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.35) brightness(.88)}
+.term{font:400 14px/1.6 "JetBrains Mono",monospace;padding:16px 18px}
 .term b{color:#7fd8c8;font-weight:400}.term i{color:#f0d58a;font-style:normal}
 .tabs{display:flex;gap:6px;padding:8px 10px;background:#e4eaea}.tabs span{background:#fff;border-radius:7px;padding:5px 14px;font-size:13px}.url{margin:8px 10px;background:#e9eeee;border-radius:8px;padding:7px 14px;font-size:13px;color:#4a5c60}
 .page{padding:44px 56px;font-weight:400;font-size:16px;line-height:1.6;max-width:680px}.page h2{font-size:34px;line-height:1.12;margin:0 0 14px;letter-spacing:-.02em}
@@ -75,7 +80,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #pins{display:flex;gap:4px;padding:0 4px}#dock hr{width:1px;height:36px;border:0;background:rgba(255,255,255,.24);margin:0}
 .grp{display:flex;align-items:center;gap:4px;height:54px;padding:4px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);cursor:pointer}.grp:hover{background:var(--hov)}.grp.on{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.42)}
 .num{width:20px;height:44px;font-weight:600;font-size:13px;opacity:.75}.on .num{opacity:1}
-.app{width:44px;height:44px;border-radius:10px;display:grid;place-items:center}.app:hover{background:var(--hov)}.app svg{width:38px;height:38px}
+.app{width:44px;height:44px;border-radius:10px;display:grid;place-items:center}.app:hover{background:var(--hov)}.app svg{width:38px;height:38px}.app.min svg{opacity:.45}
 #tip{--glow:.1;position:absolute;z-index:31;padding:3px 10px;font-size:13px;border-radius:8px;transform:translate(-50%,-100%);white-space:nowrap;display:none}
 #menu{padding:6px;width:190px;font-size:13px;transform:translate(-50%,-100%)}
 #now{max-width:1240px;margin:0 auto;padding:14px 20px 0;min-height:52px;font-size:16px;font-weight:400;color:#eef7f5}#now b{font-weight:600}
@@ -152,11 +157,11 @@ input[type=range]{width:100%;height:32px;accent-color:#7fd8c8;margin:0}.btn{min-
 <div id="edge"></div><div id="dock" class="glass"></div><div id="tip" class="glass"></div><div id="menu" class="pop glass"></div>
 </div></div></div>
 <div id="now" aria-live="polite"></div>
-<section id="tune"><div><h1>Sea Glass, zoals het nu gebouwd is</h1><p>Maten, kleuren en gedrag komen uit de code op de hoofdbranch. Inhoud zoals netwerken, apps en het weer is verzonnen. De mockup draait dezelfde shaderbestanden als het thema. Zeeglas v2 is een prototype en zit niet in het thema. Er is nog niets op een echte Omarchy-machine getest.</p>
+<section id="tune"><div><h1>Sea Glass, zoals het nu gebouwd is</h1><p>Maten, kleuren en gedrag komen uit de code van het thema. Inhoud zoals netwerken, apps en het weer is verzonnen. De mockup draait dezelfde shaderbestanden als het thema. Zeeglas v2 zit in het thema. De vensterbalk ook, maar die zet je zelf aan. Er is nog niets op een echte Omarchy-machine getest.</p>
 <h2>Gebouwd</h2><div class="chips" id="done"></div>
 <h2>Gebouwd, maar nog niet mooi</h2><div class="chips" id="rough"></div>
 <h2>Nog niet gebouwd</h2><ul><li>Inlogscherm en LUKS-scherm. Daar staan nu alleen onze kleuren klaar.</li></ul>
-<h2>Wel in Omarchy, niet in deze mockup</h2><ul><li>De dropdowns voor camera, wereldklok en AI-agents. Ze gebruiken dezelfde glazen kaart.</li><li>Zwevende vensters, die van Omarchy een titelbalk krijgen.</li></ul></div>
+<h2>Wel in Omarchy, niet in deze mockup</h2><ul><li>De dropdowns voor camera, wereldklok en AI-agents. Ze gebruiken dezelfde glazen kaart.</li><li>Echt volledig scherm met Super+F. Dan verdwijnt ook de vensterbalk.</li></ul></div>
 <div><h2 style="margin-top:0">Achtergrond</h2><div class="chips" id="walls"><button data-wall="sea" aria-pressed="true">Zeeblauw</button><button data-wall="red" aria-pressed="false">Rood</button></div><h2>Soort glas</h2><div class="chips" id="modes"></div><p id="mnote" style="margin-top:10px"></p><h2>Probeer andere waarden</h2><div data-sea="sea2" hidden style="margin-bottom:14px"><div class="chips" id="thick"><button data-t="6" aria-pressed="false">Dun</button><button data-t="18" aria-pressed="true">Middel</button><button data-t="40" aria-pressed="false">Dik</button><button id="lens" aria-pressed="false">Lens ook in kaarten en dock</button></div><p style="margin-top:8px;font-size:14px">De lens in kaarten en dock kan niet met alleen een shader. Daar is een eigen Hyprland-plugin voor nodig.</p></div><div class="sl" id="sl"></div><p style="margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" id="copy">Kopieer mijn waarden</button><span id="vals"></span></p></div></section>
 <script type="x-shader" id="sh-relief">
 // The surface of a piece of sea glass, shared by the shaders. All sizes are in
@@ -718,17 +723,32 @@ const A={
  music:['Muziek',ic('#2f9d63','<path d="M15 26V12l12-2v14"/><circle cx="12" cy="26" r="3"/><circle cx="24" cy="24" r="3"/>'),'dark music',`<div class="art"></div><strong style="font-size:20px">Laagwater</strong><span>Voorbeeldartiest</span>`]};
 const extra={calc:['Rekenmachine',ic('#d08a3c','<path d="M11 14h16M19 10v0M19 18v0M12 24h14M19 10h0M19 18h0"/>')],mail:['Mail',ic('#5a74c9','<path d="M9 12h20v14H9zM9 13l10 8 10-8"/>')],photo:['Foto’s',ic('#b0587f','<path d="M9 11h20v16H9zM9 24l6-6 5 5 3-3 6 6"/><circle cx="23" cy="15.500" r="1.500"/>')],notes:['Notities',ic('#b99872','<path d="M12 9h14v20H12zM16 15h6M16 19h6M16 23h3"/>')]};
 let pins=['firefox','files','foot'],ws={1:['firefox','foot'],2:['code','foot','files'],4:['music']},cur=1,held=true,hover=false,timer,focus={};
+// Per window, by 'workspace:app': floating (its box), minimized, maximized.
+const flo={},mini={},maxi={},key=(w,a)=>w+':'+a,seen=w=>(ws[w]||[]).filter(a=>!mini[key(w,a)]),forget=(w,a)=>{for(const o of[flo,mini,maxi])delete o[key(w,a)]};
+const lead=w=>{const a=(ws[w]||[])[focus[w]||0],l=seen(w);return l.includes(a)?a:l[l.length-1]};
 const ids=()=>[...new Set([...Object.keys(ws).filter(k=>ws[k].length).map(Number),cur])].sort((a,b)=>a-b);
-const app=(a,w)=>`<button class="app" data-a="${a}" data-w="${w||''}" aria-label="${A[a][0]}${w?', workspace '+w:''}">${A[a][1]}</button>`;
+const app=(a,w)=>`<button class="app${w&&mini[key(w,a)]?' min':''}" data-a="${a}" data-w="${w||''}" aria-label="${A[a][0]}${w?', workspace '+w:''}${w&&mini[key(w,a)]?', geminimaliseerd':''}">${A[a][1]}</button>`;
+const BI={min:'<path d="M.5 6h11"/>',tile:'<path d="M.5.5h11v11H.5zM6.500.5v11M6.500 6h5"/>',float:'<path d="M3.500 3.500v-3h8v8h-3M.5 3.500h8v8h-8z"/>',max:'<path d="M.5.5h11v11H.5z"/>',close:'<path d="M1 1l10 10M11 1L1 11"/>'};
+const btn=(b,i,n)=>`<button data-b="${b}" title="${n}" aria-label="${n}"><svg viewBox="0 0 12 12" aria-hidden="true">${BI[i]}</svg></button>`;
+function win(w,a,max){const f=flo[key(w,a)],box=f&&!max?`style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px"`:'';
+ return `<div class="win ${f?'fl':''} ${max?'max':''} ${a==lead(w)?'on':''}" data-w="${w}" data-a="${a}" ${box}><div class="tbar">${A[a][1]}<span>${A[a][0]}</span><div class="btns">${btn('min','min','Minimaliseren')}${f?btn('tile','tile','Naast elkaar zetten'):btn('tile','float','Laten zweven')}${btn('max','max',max?'Vorige grootte':'Maximaliseren')}${btn('close','close','Sluiten')}</div></div><div class="body ${A[a][2]}">${A[a][3]}</div></div>`}
+function float(w,a){const n=Object.keys(flo).filter(k=>k.startsWith(w+':')).length;flo[key(w,a)]={x:430+n*36,y:200+n*36,w:580,h:360}}
+function press(b,w,a){const i=key(w,a);focus[w]=ws[w].indexOf(a);
+ if(b=='close'){forget(w,a);ws[w]=ws[w].filter(x=>x!=a);focus[w]=0}
+ if(b=='min'){delete maxi[i];mini[i]=1}
+ if(b=='tile'){delete maxi[i];flo[i]?delete flo[i]:float(w,a)}
+ if(b=='max')maxi[i]?delete maxi[i]:maxi[i]=1;
+ draw();if(b=='min')peek(3000)}
 function draw(){
- $('#wins').innerHTML=ids().map(w=>`<div class="ws n${(ws[w]||[]).length}" style="transform:translateX(${(w-cur)*100}%)">${(ws[w]||[]).map((a,i)=>`<div class="win ${A[a][2]} ${i==(focus[w]||0)?'on':''}">${A[a][3]}</div>`).join('')}</div>`).join('');
+ $('#wins').innerHTML=ids().map(w=>{const top=seen(w).find(a=>maxi[key(w,a)]),l=top?[top]:seen(w),tiled=l.filter(a=>!flo[key(w,a)]||a==top);
+  return `<div class="ws n${tiled.length}" ${w==cur?'':'inert'} style="transform:translateX(${(w-cur)*100}%)">${[...tiled,...Object.keys(flo).map(k=>k.slice(k.indexOf(':')+1)).filter((a,i,o)=>o.indexOf(a)==i&&l.includes(a)&&!tiled.includes(a))].map(a=>win(w,a,a==top)).join('')}</div>`}).join('');
  $('#dock').innerHTML=`<div id="pins"><button class="app" data-all aria-label="Alle apps">${own('launcher')}</button>${pins.map(a=>app(a)).join('')}</div><hr>`+ids().map(w=>`<div class="grp ${w==cur?'on':''}" data-g="${w}"><button class="num" aria-label="Ga naar workspace ${w}">${w}</button>${(ws[w]||[]).map(a=>app(a,w)).join('')}</div>`).join('');vis()}
-function vis(){$('#dock').classList.toggle('away',!!(ws[cur]||[]).length&&!held&&!hover)}
+function vis(){$('#dock').classList.toggle('away',!!seen(cur).length&&!held&&!hover)}
 function peek(ms){held=true;vis();clearTimeout(timer);timer=setTimeout(()=>{held=false;vis()},ms)}
 function go(w){if(w!=cur){const d=w>cur?1:-1;cur=w;draw();const e=$('#wins');e.style.transition='none';e.style.transform=`translateX(${d*100}%)`;e.offsetWidth;e.style.transition='';e.style.transform=''}peek(1200)}
-function show(a,w){focus[w]=ws[w].indexOf(a);cur==w?draw():go(w)}
+function show(a,w){focus[w]=ws[w].indexOf(a);delete mini[key(w,a)];for(const x of ws[w])if(x!=a)delete maxi[key(w,x)];cur==w?draw():go(w)}
 function open(a,fresh){const w=!fresh&&ids().find(k=>(ws[k]||[]).includes(a));if(w)return show(a,w);
- const l=ws[cur]||(ws[cur]=[]);if(!l.includes(a)){if(l.length>2)l.pop();l.push(a)}focus[cur]=l.indexOf(a);draw();peek(1200)}
+ const l=ws[cur]||(ws[cur]=[]);if(!l.includes(a)){if(l.length>2)forget(cur,l.pop());l.push(a)}show(a,cur);peek(1200)}
 function shut(){$('#scrim').classList.remove('open');mark('');document.querySelectorAll('.pop.open').forEach(p=>p.classList.remove('open'));document.querySelectorAll('#bar [aria-expanded]').forEach(b=>b.setAttribute('aria-expanded',false))}
 function toggle(id,b){const o=$(id).classList.contains('open');shut();if(!o)openPop(id.slice(1),b);return !o}
 function openPop(id,b){shut();const p=$('#'+id);p.classList.add('open');b=b||$(`#bar [data-p="${id}"]`);if(b)b.setAttribute('aria-expanded',true);if(p.matches('.drop')&&b)p.style.transformOrigin=`${at(b)[0]-p.offsetLeft}px 0`
@@ -772,17 +792,17 @@ $('#clip').innerHTML='<input class="fld" placeholder="Klembord doorzoeken…" ar
 $('#emo').innerHTML='<input class="fld" placeholder="Emoji’s zoeken…" aria-label="Emoji’s zoeken"><div id="eres">'+[...'😀😄😁😅😂🙂😉😊😍😘😋😎🤓🤔😐😴😮😢😭😡👍👎👏🙏💪👋🌊🐚🐟🐬🦀🌴⛵🌅🌙⭐🔥🎉🎈🎁🍋🍞🍵🍕🚲🚀🏠💡📎📌✏️🔒'].filter(c=>c!='\ufe0f').map(c=>`<button>${c}</button>`).join('')+'</div>';
 $('#toast').innerHTML=A.music[1]+'<div><b>Laagwater</b><span>Speelt nu af in Muziek</span></div>';
 $('#osd').innerHTML=svg(I.vol[1])+'<u><i style="width:60%"></i></u><span>60%</span>';
-const scenes=[['desk','Vensters en terminal','Vensters met ronde hoeken en een zachte schaduw. Alleen de terminal is van glas; Firefox en andere apps blijven dekkend.'],['float','Zwevend venster','Los boven een ander venster zie je de schaduw rondom. Naast elkaar valt de schaduw van het actieve venster over het venster ernaast.'],['dock','Dock en workspaces','Vastgezette apps en per workspace een groep. Het dock schuift weg na het wisselen; raak de onderrand aan om het terug te halen.'],['empty','Lege workspace','Zonder open vensters blijft het dock staan.'],['launch','Launcher','Omarchy’s eigen menu met ons glas. Alles eronder blijft werken.'],['apps','Apps','Het appsoverzicht van Omarchy, geopend via de launcher.'],['wifi','Wifi',''],['bt','Bluetooth',''],['vol','Audio',''],['mon','Beeldscherm',''],['bat','Batterij',''],['cal','Kalender',''],['wea','Weer',''],['toast','Melding','Meldingen zitten rechtsboven, zonder marge tot de rand.'],['clip','Klembord',''],['emo','Emoji',''],['pol','Wachtwoordvraag','Verschijnt als een programma beheerdersrechten vraagt.']],
+const scenes=[['desk','Vensters en terminal','Vensters met ronde hoeken en een zachte schaduw. Elk venster heeft een balk met knoppen om te minimaliseren, te laten zweven, te maximaliseren en te sluiten. Balk en app liggen op één plaat glas; Firefox en andere apps blijven zelf dekkend.'],['float','Zwevend venster','Sleep het venster aan de balk, of dubbelklik erop om te maximaliseren. De tweede knop zet het weer naast de andere vensters.'],['mini','Geminimaliseerd venster','De terminal staat gedimd in het dock, in de groep van zijn eigen workspace. Klik erop om hem terug te halen.'],['dock','Dock en workspaces','Vastgezette apps en per workspace een groep. Het dock schuift weg na het wisselen; raak de onderrand aan om het terug te halen.'],['empty','Lege workspace','Zonder open vensters blijft het dock staan.'],['launch','Launcher','Omarchy’s eigen menu met ons glas. Alles eronder blijft werken.'],['apps','Apps','Het appsoverzicht van Omarchy, geopend via de launcher.'],['wifi','Wifi',''],['bt','Bluetooth',''],['vol','Audio',''],['mon','Beeldscherm',''],['bat','Batterij',''],['cal','Kalender',''],['wea','Weer',''],['toast','Melding','Meldingen zitten rechtsboven, zonder marge tot de rand.'],['clip','Klembord',''],['emo','Emoji',''],['pol','Wachtwoordvraag','Verschijnt als een programma beheerdersrechten vraagt.']],
 bad=[['osd','Volumepop-up','Bijna dicht en zonder gloed, omdat Omarchy de dekking vastzet. Dit geldt ook voor helderheid.'],['wifi','Dropdowns tegen de rand','De buitenmarge is 0, dus dropdowns zitten strak tegen de taakbalk en de schermrand.','edge'],['launch','Glas boven een wit venster','Boven een lichte pagina wordt het glas grijzig. Gewone tekst en kleine kopjes blijven leesbaar; weeknummers en dagen buiten de maand zijn er zwak.','white'],['lock','Vergrendelscherm','Omarchy’s scherm in onze kleuren. Het eigen ontwerp staat nu op een losse pagina en komt hierin zodra het goedgekeurd is.']];
 const chip=([id,n,,k])=>`<button data-s="${k||id}" aria-pressed="false">${n}</button>`;$('#done').innerHTML=scenes.map(chip).join('');$('#rough').innerHTML=bad.map(chip).join('');
 function mark(id){const f=[...scenes,...bad].find(s=>(s[3]||s[0])==id);document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==id));$('#now').innerHTML=f?`<b>${f[1]}.</b> ${f[2]||'Omarchy’s eigen dropdown met ons matglas.'.replace('dropdown',['clip','emo'].includes(id)?'venster':'dropdown')}`:'Klik in de taakbalk of het dock, of kies hieronder een onderdeel. Rechtsklik op een app in het dock voor het menu.'}
-function scene(s){shut();const f=[...scenes,...bad].find(x=>(x[3]||x[0])==s),id=f[0];$('#wins').classList.toggle('float',id=='float');
- if(id=='desk'||id=='dock'||id=='float'){if(cur!=1)go(1);focus[1]=id=='float'?ws[1].indexOf('foot'):0;draw();if(id=='dock')peek(6000);else{clearTimeout(timer);held=false;vis()}}else if(id=='empty')go(3);else{if(cur==3||s=='white')go(1);openPop(id)}mark(s);
- const v=$('#view'),el=id=='empty'||id=='desk'||id=='float'?null:$('#'+id);if(v.getBoundingClientRect().top<-40||v.getBoundingClientRect().bottom<300)v.scrollIntoView({block:'start'});if(el){const[x]=at(el);v.scrollLeft=x*k-v.clientWidth/2}}
+function scene(s){shut();const f=[...scenes,...bad].find(x=>(x[3]||x[0])==s),id=f[0];
+ if(id=='desk'||id=='dock'||id=='float'||id=='mini'){if(cur!=1)go(1);for(const a of['firefox','foot'])if(!ws[1].includes(a))ws[1].push(a);ws[1].forEach(a=>forget(1,a));if(id=='float')float(1,'foot');if(id=='mini')mini['1:foot']=1;focus[1]=id=='float'?ws[1].indexOf('foot'):0;draw();if(id=='dock'||id=='mini')peek(6000);else{clearTimeout(timer);held=false;vis()}}else if(id=='empty')go(3);else{if(cur==3||s=='white')go(1);openPop(id)}mark(s);
+ const v=$('#view'),el=id=='empty'||id=='desk'||id=='float'||id=='mini'?null:$('#'+id);if(v.getBoundingClientRect().top<-40||v.getBoundingClientRect().bottom<300)v.scrollIntoView({block:'start'});if(el){const[x]=at(el);v.scrollLeft=x*k-v.clientWidth/2}}
 document.querySelector('#tune').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)scene(b.dataset.s)});
 let k=1;const at=el=>{const r=el.getBoundingClientRect(),d=$('#desk').getBoundingClientRect();return[(r.left+r.width/2-d.left)/k,(r.top-d.top)/k]};
 $('#desk').addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
- if(b=c('#menu [data-m]')){const{a,w}=$('#menu').dataset,m=b.dataset.m;if(m=='new')open(a,true);if(m=='pin')pins=pins.includes(a)?pins.filter(p=>p!=a):[...pins,a];if(m=='close'){ws[w]=ws[w].filter(x=>x!=a);focus[w]=0}shut();return draw()}
+ if(b=c('#menu [data-m]')){const{a,w}=$('#menu').dataset,m=b.dataset.m;if(m=='new')open(a,true);if(m=='pin')pins=pins.includes(a)?pins.filter(p=>p!=a):[...pins,a];if(m=='close'){forget(w,a);ws[w]=ws[w].filter(x=>x!=a);focus[w]=0}shut();return draw()}
  if(b=c('.tog'))return b.setAttribute('aria-checked',b.getAttribute('aria-checked')!='true');
  if(b=c('[data-p]')){if(b.dataset.p)toggle('#'+b.dataset.p,b);return}
  if(b=c('#logo'))return toggle('#launch',b);
@@ -791,17 +811,25 @@ $('#desk').addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b
  if(b=c('[data-l]')){shut();return A[b.dataset.l]?open(b.dataset.l):0}
  if(c('#lock'))return shut();
  if(c('.pop'))return;shut();
+ if(b=c('[data-b]')){const{w,a}=b.closest('.win').dataset;return press(b.dataset.b,+w,a)}
  if(c('[data-all]'))return openPop('apps');
  if(b=c('.app'))return b.dataset.w?show(b.dataset.a,+b.dataset.w):open(b.dataset.a);
  if(b=c('[data-g]'))return go(+b.dataset.g)});
+// The bar moves a floating window; a double click maximizes. Part of it always stays in reach.
+$('#wins').addEventListener('pointerdown',e=>{const el=e.target.closest('.win');if(!el||e.button)return;const w=+el.dataset.w,a=el.dataset.a,f=flo[key(w,a)];focus[w]=ws[w].indexOf(a);
+ for(const x of el.parentNode.children)x.classList.toggle('on',x==el);
+ if(!f||maxi[key(w,a)]||!e.target.closest('.tbar')||e.target.closest('button'))return;const x=e.clientX/k-f.x,y=e.clientY/k-f.y,bar=el.querySelector('.tbar');bar.setPointerCapture(e.pointerId);
+ const move=m=>{f.x=Math.max(80-f.w,Math.min(1360,m.clientX/k-x));f.y=Math.max(0,Math.min(750,m.clientY/k-y));el.style.left=f.x+'px';el.style.top=f.y+'px'};
+ bar.addEventListener('pointermove',move);for(const t of['pointerup','pointercancel'])bar.addEventListener(t,()=>bar.removeEventListener('pointermove',move),{once:true})});
+$('#wins').addEventListener('dblclick',e=>{if(!e.target.closest('.tbar')||e.target.closest('button'))return;const{w,a}=e.target.closest('.win').dataset;press('max',+w,a)});
 $('#desk').addEventListener('contextmenu',e=>{const b=e.target.closest('.app:not([data-all])');if(!b)return;e.preventDefault();shut();const{a,w}=b.dataset,m=$('#menu'),[x]=at(b);m.dataset.a=a;m.dataset.w=w;m.style.left=x+'px';m.style.top='728px';$('#tip').style.display='none';
  m.innerHTML=`<button class="row" data-m="new">Nieuw venster</button><button class="row" data-m="pin">${pins.includes(a)?'Losmaken van dock':'Vastzetten in dock'}</button>`+(w?'<button class="row" data-m="close">Venster sluiten</button>':'');m.classList.add('open')});
-$('#dock').addEventListener('mouseover',e=>{const b=e.target.closest('.app'),t=$('#tip');if(!b||$('#menu').classList.contains('open'))return t.style.display='none';const[x,y]=at(b);t.textContent=(b.dataset.a?A[b.dataset.a][0]:'Alle apps')+(b.dataset.w?' · workspace '+b.dataset.w:'');t.style.cssText=`display:block;left:${x}px;top:${y-14}px`});
+$('#dock').addEventListener('mouseover',e=>{const b=e.target.closest('.app'),t=$('#tip');if(!b||$('#menu').classList.contains('open'))return t.style.display='none';const[x,y]=at(b);t.textContent=(b.dataset.a?A[b.dataset.a][0]:'Alle apps')+(b.matches('.min')?' · geminimaliseerd':b.dataset.w?' · workspace '+b.dataset.w:'');t.style.cssText=`display:block;left:${x}px;top:${y-14}px`});
 $('#dock').addEventListener('mouseenter',()=>{hover=true;clearTimeout(timer);held=false;vis()});
 $('#dock').addEventListener('mouseleave',()=>{hover=false;$('#tip').style.display='none';peek($('#menu').classList.contains('open')?4000:400)});
 $('#edge').addEventListener('mouseenter',()=>peek(1200));
 addEventListener('keydown',e=>{if(e.key=='Escape')shut()});
-const MODES={sea:['Zeeglas-shader','Onze eigen shader. Er valt één zacht, gebroken wit licht in vanaf rechtsboven, dat door de golving van het glas licht vervormt. De matheid komt uit de vervaging, niet uit een witte waas, en het glas heeft geen eigen kleur. In de terminal buigt de achtergrond langs de rand mee; bij launcher, dropdowns en dock kan dat niet, omdat Hyprland hun vorm niet kent.'],sea2:['Zeeglas v2 (prototype)','Het venster is nu een plak glas met een echte dikte. De ronde rand werkt als lens en verschuift wat erachter ligt, dikker glas neemt meer licht op en houdt kleur beter vast, en de rand kaatst iets terug van wat naast het venster ligt. Het licht van rechtsboven bundelt zich linksonder in het glas, zoals onderaan de steen op je foto, en krijgt daar de kleur van de achtergrond. Volgens de broncode van Hyprland kan de terminal dit ook echt; dat is nog niet getest. Launcher, dropdowns en dock krijgen alleen licht en schaduw, tenzij je de lens daar aanzet.'],frost:['Frost van Hyprland','Hyprlands eigen matglas met een gelijkmatige witte gloed. Hierop val je terug als je de shader in het thema uitzet; de dekking is daar 60%.'],flat:['Gladde blur','Een gewone, gelijkmatige blur, zoals de mockup eerst liet zien.']};
+const MODES={sea:['Zeeglas-shader','Onze eigen shader. Er valt één zacht, gebroken wit licht in vanaf rechtsboven, dat door de golving van het glas licht vervormt. De matheid komt uit de vervaging, niet uit een witte waas, en het glas heeft geen eigen kleur. In de terminal buigt de achtergrond langs de rand mee; bij launcher, dropdowns en dock kan dat niet, omdat Hyprland hun vorm niet kent.'],sea2:['Zeeglas v2','Het venster is nu een plak glas met een echte dikte. De ronde rand werkt als lens en verschuift wat erachter ligt, dikker glas neemt meer licht op en houdt kleur beter vast, en de rand kaatst iets terug van wat naast het venster ligt. Het licht van rechtsboven bundelt zich linksonder in het glas, zoals onderaan de steen op je foto, en krijgt daar de kleur van de achtergrond. De vensterbalk hoort bij dezelfde plak. Dit draait al in Hyprland in een virtuele machine, nog niet op een echte grafische kaart. Launcher, dropdowns en dock krijgen alleen licht en schaduw, tenzij je de lens daar aanzet.'],frost:['Frost van Hyprland','Hyprlands eigen matglas met een gelijkmatige witte gloed. Hierop val je terug als je de shader in het thema uitzet; de dekking is daar 60%.'],flat:['Gladde blur','Een gewone, gelijkmatige blur, zoals de mockup eerst liet zien.']};
 function setMode(m){if(!Glass)m='flat';mode=m;$('#desk').dataset.glass=m=='sea2'?'sea':m;document.querySelectorAll('[data-g2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g2==m));$('#mnote').textContent=Glass?MODES[m][1]:'Deze browser ondersteunt geen WebGL 2, dus je ziet alleen de gladde blur.';document.querySelectorAll('[data-sea]').forEach(e=>e.hidden=!e.dataset.sea.split(' ').includes(m));redraw(100)}
 $('#modes').innerHTML=Object.entries(MODES).map(([i,[n]])=>`<button data-g2="${i}" aria-pressed="false">${n}</button>`).join('');
 const S=[['dwin','Dikte van vensters (terminal)',4,48,18,' px',v=>+v],['dcard','Dikte van launcher, dropdowns en dock',4,48,18,' px',v=>+v],['uneven','Oneffenheid',0,200,100,'%',v=>v/100],['grain','Grootte van de deukjes',50,250,100,'%',v=>v/100],['powder','Matte korrel',0,200,100,'%',v=>v/100],['bend','Lichtbreking bij de rand (terminal)',0,40,18,' px',v=>+v],['tint','Dekking van het glas',10,90,46,'%',v=>v/100],['blur','Blur',0,60,30,' px',v=>v+'px'],['glow','Sterkte van het licht',0,60,24,'%',v=>v/100],['reach','Hoe ver het licht komt',40,200,100,'%',v=>v/100],['r','Hoeken',0,20,10,' px',v=>v+'px'],['gap','Ruimte tussen vensters',0,16,4,' px',v=>v+'px']];
@@ -844,7 +872,7 @@ return{canvas:c,
  card2(s,o){use(P.card2,c.width,c.height,[0,0,1,1],1,{uScale:s,uUneven:o.uneven,uGrain:o.grain,uPowder:o.powder,uReach:o.reach,fullSize:[c.width,c.height],glow:o.glow,thick:o.thick})},
  card(s,o){use(P.card,c.width,c.height,[0,0,1,1],1,{uScale:s,uUneven:o.uneven,uGrain:o.grain,uPowder:o.powder,uReach:o.reach,fullSize:[c.width,c.height],glow:o.glow,top:o.top})}};
 })();
-const O={dwin:18,dcard:18,lens:false,tint:.46,blur:30,glow:.24,r:10,uneven:1,grain:1,bend:18,powder:1,reach:1,top:0};let mode=Glass?'sea':'flat';
+const O={dwin:18,dcard:18,lens:false,tint:.46,blur:30,glow:.24,r:10,uneven:1,grain:1,bend:18,powder:1,reach:1,top:0};let mode=Glass?'sea2':'flat';
 const wallImg=new Image(),wall=red=>{document.documentElement.classList.toggle('red',red);wallImg.src=getComputedStyle(document.documentElement).getPropertyValue('--wall').trim().replace(/^url\(["']?|["']?\)$/g,'');document.querySelectorAll('[data-wall]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.wall=='red')==red));return wallImg.decode().then(()=>redraw(100))};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},low=mk(1440,810),high=mk(1440,810);
 const boxOf=e=>{const r=e.getBoundingClientRect(),d=$('#desk').getBoundingClientRect();return{x:(r.left-d.left)/k,y:(r.top-d.top)/k,w:r.width/k,h:r.height/k}};
@@ -860,9 +888,9 @@ function pane(e,kind){const b=boxOf(e);if(b.w<4||b.h<4||b.x>1440||b.x+b.w<0)retu
 function render(){if(!Glass||!wallImg.complete||!wallImg.naturalWidth)return;$('#desk').dataset.glass=mode=='sea2'?'sea':mode;if(mode=='flat')return;
  const x=low.getContext('2d'),q=Math.max(1440/wallImg.naturalWidth,810/wallImg.naturalHeight),iw=wallImg.naturalWidth*q,ih=wallImg.naturalHeight*q;x.drawImage(wallImg,(1440-iw)/2,(810-ih)/2,iw,ih);const g=x.createLinearGradient(0,0,0,120);[[0,.72],[.28,.5],[.58,.2],[.82,.05],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(0,15,20,${a})`));x.fillStyle=g;x.fillRect(0,0,1440,120);
  const wins=[...document.querySelectorAll('.win')].filter(e=>{const b=boxOf(e);return b.x<1439&&b.x+b.w>1});
- Glass.blur(low,O.blur);const fl=$('#wins').classList.contains('float')&&wins.find(e=>e.classList.contains('term')),y=high.getContext('2d'),d=$('#desk').getBoundingClientRect();wins.filter(e=>e!=fl&&e.classList.contains('term')).forEach(e=>pane(e,'term'));
- y.drawImage(low,0,0);if(fl){for(const e of wins)if(e!=fl)paint(y,e,d);Glass.blur(high,O.blur);pane(fl,'term')}
- for(const e of wins){const b=boxOf(e),c=e.querySelector(':scope>canvas.gl');if(c)y.drawImage(c,b.x,b.y,b.w,b.h);paint(y,e,d)}
+ Glass.blur(low,O.blur);const fl=wins.filter(e=>e.matches('.fl:not(.max)')),y=high.getContext('2d'),d=$('#desk').getBoundingClientRect();const put=e=>{const b=boxOf(e),c=e.querySelector(':scope>canvas.gl');if(c)y.drawImage(c,b.x,b.y,b.w,b.h);paint(y,e,d)},flat=wins.filter(e=>!fl.includes(e));flat.forEach(e=>pane(e,'term'));
+ // A floating window sees everything below it through its glass.
+ y.drawImage(low,0,0);flat.forEach(put);for(const e of fl){Glass.blur(high,O.blur);pane(e,'term');put(e)}
  Glass.blur(high,O.blur);document.querySelectorAll('.glass:not(#osd)').forEach(e=>{if(e.offsetParent!==null||e.offsetWidth)pane(e,'card')});
   const lk=$('#lock.open .glass');if(lk){y.filter='none';y.drawImage(low,0,0);Glass.blur(high,48);pane(lk,'card')}}
 let until=0,busy=false;function redraw(ms=0){until=Math.max(until,performance.now()+ms);if(busy)return;busy=true;requestAnimationFrame(function f(){render();if(performance.now()<until)requestAnimationFrame(f);else busy=false})}
