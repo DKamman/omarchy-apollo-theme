@@ -18,6 +18,11 @@ for app in "$REPO"/apps/*/uninstall.sh; do
   [[ -f $app ]] && bash "$app"
 done
 
+say "Turning off the title bars"
+rm -f "$HOME/.config/sea-glass/titlebar"
+hyprctl reload >/dev/null 2>&1 || true
+rm -rf "$HOME/.local/lib/sea-glass"
+
 say "Restoring your icons"
 bash "$REPO/icons/uninstall.sh" || true
 

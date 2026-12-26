@@ -1,0 +1,60 @@
+#pragma once
+
+#include <map>
+
+#include <hyprland/src/plugins/PluginAPI.hpp>
+#include <hyprland/src/render/Texture.hpp>
+#include <hyprland/src/helpers/signal/Signal.hpp>
+#include <hyprland/src/config/values/types/BoolValue.hpp>
+#include <hyprland/src/config/values/types/IntValue.hpp>
+#include <hyprland/src/config/values/types/StringValue.hpp>
+#include <hyprland/src/config/values/types/ColorValue.hpp>
+#include <hyprland/src/config/values/types/FontWeightValue.hpp>
+
+inline HANDLE SEA_GLASS_PHANDLE = nullptr;
+
+struct SSeaGlassButton {
+  std::string action = "";
+  CHyprColor fgcol = CHyprColor(0, 0, 0, 0);
+  float size = 10;
+  std::string icon = "";
+  // Names an icon the plugin draws itself, in place of the icon text.
+  std::string shape = "";
+  // Icon textures keyed by monitor scale: a window can be drawn on monitors of
+  // different scales in the same frame.
+  std::map<int, SP<Render::ITexture>> iconTex;
+};
+
+class CSeaGlassBar;
+
+struct SSeaGlassState {
+  std::vector<SSeaGlassButton> buttons;
+  std::vector<SSeaGlassButton> prevButtons;
+  bool buttonsTouched = false;
+  std::vector<WP<CSeaGlassBar>> bars;
+  uint32_t nobarRuleIdx = 0;
+  uint32_t barColorRuleIdx = 0;
+  uint32_t titleColorRuleIdx = 0;
+  // The bar whose top-edge resize cursor is showing. The cursor override is
+  // global, so only the bar that set it clears it.
+  CSeaGlassBar *topEdgeCursorOwner = nullptr;
+
+  struct {
+    SP<Config::Values::CColorValue> barColor, inactiveBarColor, textColor, inactiveTextColor, buttonHoverColor;
+    SP<Config::Values::CIntValue> barHeight, barTextSize, barPadding, barButtonPadding, buttonRounding;
+    SP<Config::Values::CFontWeightValue> barTextWeight;
+    SP<Config::Values::CBoolValue> enabled, barTitleEnabled, barAppIcon;
+    SP<Config::Values::CStringValue> barTextFont, barTextAlign, onDoubleClick;
+  } config;
+
+  // Declared last so listeners disconnect before state tears down.
+  struct {
+    CHyprSignalListener windowOpen;
+    CHyprSignalListener windowUpdateRules;
+    CHyprSignalListener windowFloating;
+    CHyprSignalListener preConfigReload;
+    CHyprSignalListener configReloaded;
+  } listeners;
+};
+
+inline UP<SSeaGlassState> g_pSeaGlassState;

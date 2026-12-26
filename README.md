@@ -2,7 +2,7 @@
 
 A frosted sea glass look for [Omarchy](https://omarchy.org), with its own dock. This one repo installs and sets up everything: the theme, the shell plugins, the UI font, and later the apps.
 
-> **Status:** first version, not yet run on a real Omarchy machine. Make a snapshot with `omarchy snapshot create` before you install.
+> **Status:** first version, not yet run on a real Omarchy machine. The windows, the glass and the title bars did run in Hyprland 0.57.2 in a virtual machine. Make a snapshot with `omarchy snapshot create` before you install.
 
 ## Install
 
@@ -13,6 +13,7 @@ git clone https://github.com/DKamman/omarchy-sea-glass-theme
 cd omarchy-sea-glass-theme
 ./install.sh            # install or update
 ./install.sh --check    # report what is and isn't in place
+./install.sh --titlebar try   # title bars, until you log out
 ./uninstall.sh          # restore the settings you had
 ```
 
@@ -21,8 +22,9 @@ cd omarchy-sea-glass-theme
 - **Glass.** The launcher, menus, bar dropdowns, notifications and terminal are frosted and see-through. Apps such as Firefox stay solid. One soft off-white light falls in from the top right. Windows, the launcher and dropdowns cast a soft dark shadow; notifications do not, because Omarchy cuts them off right at the card.
 - **Wallpapers.** Sea glass in teal, and a second one in red. Super+Ctrl+Space switches between them.
 - **Windows.** 10px macOS-like corners, no gap at the screen edge, 4px between windows.
+- **Title bars**, if you turn them on. One on every window, tiled ones too, with minimize, tile or float, maximize and close. Bar and app are one pane of glass. See below.
 - **Bar.** No background, white icons, and a dark gradient behind it.
-- **Dock.** A button for all apps, then your pinned apps, then a group per workspace with its open apps. Click a group to go to that workspace and an app to go to its window. Right-click an app to pin it, unpin it, or close its window. The pins are the ones from Omarchy's own dock. The dock hides when windows are open; touch the bottom edge to bring it back.
+- **Dock.** A button for all apps, then your pinned apps, then a group per workspace with its open apps. Click a group to go to that workspace and an app to go to its window. Right-click an app to pin it, unpin it, or close its window. The pins are the ones from Omarchy's own dock. The dock hides when windows are open; touch the bottom edge to bring it back. A minimized window (Super+M) stays there, dimmed, with the workspace it came from; click it to get it back.
 - **Icons.** Our own drawings for the file manager, browser and terminal; other apps keep Omarchy's icons, in this theme's colors. See `icons/`.
 - **Lock screen.** Date and a large clock at the top, you and the password field at the bottom, over the sharp wallpaper. A picture in `~/.face` takes the place of your initial. Omarchy's own lock still does the locking and checks the password; ours only draws over it.
 - **After unlocking**, the windows of the workspace you were on open again with Omarchy's own opening animation.
@@ -36,6 +38,7 @@ cd omarchy-sea-glass-theme
 | `shell/lock/` | What the lock screen looks like; `shell/lock-face` lays it over Omarchy's |
 | `shell/` | The light on Omarchy's own cards, lighter small headings, calm hovers, squarer switches, and the hook that keeps them after updates |
 | `plugins/` | One folder per shell plugin; the installer picks up every folder with a `manifest.json` |
+| `titlebar/` | The Hyprland plugin that draws the title bars. See its README |
 | `shaders/` | The glass itself. See its README |
 | `apps/` | For later: one folder per app with its own `install.sh` and `uninstall.sh`, run by the main ones |
 | `icons/` | The app icons and the script that draws them. See its README |
@@ -55,6 +58,30 @@ face = "omarchy"
 ```
 
 The installer adds one marked block to `/usr/share/omarchy/shell/plugins/lock/LockView.qml` that loads ours on top. If ours does not load, or another theme is active, or an update of Omarchy changes its lock screen, you see Omarchy's own and can unlock as always. If the shell itself crashes while locked, Hyprland keeps the screen shut. Omarchy's way back in is then `omarchy restart shell` from a TTY (Ctrl+Alt+F3), which locks again with a password field.
+
+## Title bars, and what to do if they go wrong
+
+They are drawn by a plugin that runs inside Hyprland. A fault in it takes your whole session along, so the installer leaves them off until you ask:
+
+```bash
+./install.sh --titlebar try   # build and load, only until you log out
+./install.sh --titlebar on    # keep them
+./install.sh --titlebar off   # back to Omarchy's own, on floating windows only
+```
+
+- **After `try`** a new login is always without them.
+- **After `on`** they stay off by themselves if Hyprland stops within 10 seconds of loading them.
+- **By hand**, also from a TTY (Ctrl+Alt+F3): `rm ~/.config/sea-glass/titlebar`, then log in again.
+- **After a Hyprland update** they have to be built again: log out and in, then `./install.sh`. Until then you have Omarchy's own.
+- Super+F, the full screen without bars, has no title bar either. The button in the bar fills the workspace and keeps it.
+
+To leave an app without one, put this in `~/.config/hypr/hyprland.lua`, at the end:
+
+```lua
+if hl.plugin.seaglassbar then
+  hl.window_rule({ match = { class = "^firefox$" }, ["seaglassbar:no_bar"] = true })
+end
+```
 
 ## Known limits
 

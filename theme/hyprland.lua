@@ -123,3 +123,131 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 6, bezier = "seaglas
 
 -- Inter on the launcher, menus, clipboard and password prompt.
 hl.env("OMARCHY_MENU_FONT", "Inter")
+
+-- Minimizing is Omarchy's own way: the window waits on special:minimized, with the
+-- workspace it came from as a tag. Omarchy's command does nothing while its dock is
+-- off, and here it is: our dock shows the window, dimmed, and a click brings it back.
+seaglass = {}
+function seaglass.minimize(address)
+  local window = address and hl.get_window("address:" .. address) or hl.get_active_window()
+  local from = window and window.workspace and window.workspace.id
+  if not from or from < 1 then
+    return
+  end
+  for _, tag in ipairs(window.tags or {}) do
+    if tag:match("^omarchy%-minimized%-from%-") then
+      hl.dispatch(hl.dsp.window.tag({ tag = "-" .. tag, window = window }))
+    end
+  end
+  hl.dispatch(hl.dsp.window.tag({ tag = "+omarchy-minimized-from-" .. math.floor(from), window = window }))
+  hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = window }))
+end
+hl.unbind("SUPER + M")
+hl.bind("SUPER + M", function() seaglass.minimize() end, { description = "Minimize window to the dock" })
+
+-- The title bar: our plugin in titlebar/, which ./install.sh --titlebar builds and
+-- turns on. Without it, Omarchy's own bars stay, on floating windows only.
+local HOME = os.getenv("HOME")
+local TITLEBAR = HOME .. "/.local/lib/sea-glass/titlebar.so"
+-- "on", or the one session that is trying it out.
+local TITLEBAR_CHOICE = HOME .. "/.config/sea-glass/titlebar"
+-- A plugin that crashes takes Hyprland along, at every login. So this file names the
+-- session that is loading it, and goes once that session has run for a while. Left
+-- over from an earlier session, it means that one did not get that far.
+local TITLEBAR_LOADING = HOME .. "/.local/state/sea-glass/titlebar-loading"
+
+local function first_line(path)
+  local file = io.open(path, "r")
+  local line = file and file:read("*l")
+  if file then
+    file:close()
+  end
+  return line
+end
+
+local function titlebar_wanted()
+  local session = os.getenv("HYPRLAND_INSTANCE_SIGNATURE")
+  local choice = first_line(TITLEBAR_CHOICE)
+  if not session or (choice ~= "on" and choice ~= session) or not first_line(TITLEBAR) then
+    return false
+  end
+  if hl.plugin.seaglassbar then
+    return true
+  end
+  local before = first_line(TITLEBAR_LOADING)
+  if before then
+    return before == session
+  end
+  local now = io.open(TITLEBAR_LOADING, "w")
+  if not now then
+    return false
+  end
+  now:write(session, "\n")
+  now:close()
+  return true
+end
+
+local function titlebar()
+  if not titlebar_wanted() then
+    return
+  end
+  hl.plugin.load(TITLEBAR)
+  -- Hyprland loads it after this file and then reads this file again.
+  if not hl.plugin.seaglassbar then
+    return
+  end
+  hl.timer(function() os.remove(TITLEBAR_LOADING) end, { type = "oneshot", timeout = 10000 })
+  if hl.plugin.hyprbars then
+    hl.config({ plugin = { hyprbars = { enabled = false } } })
+  end
+
+  local maximize = [[hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", window = "address:%WINDOW%" }))]]
+  hl.config({
+    plugin = {
+      seaglassbar = {
+        enabled = true,
+        bar_height = 30, -- what Omarchy counts on when it floats a workspace
+        -- The background of the terminal in foot.ini, so that the two are one pane.
+        bar_color = own_glass and "rgba(12141585)" or "rgba(121415a8)",
+        col = { text = "rgba(ffffffe6)", text_inactive = "rgba(ffffff99)" },
+        bar_text_font = "Inter",
+        bar_text_size = 13,
+        bar_text_weight = "medium",
+        bar_text_align = "left",
+        bar_app_icon = true,
+        bar_padding = 10,
+        bar_button_padding = 6,
+        button_rounding = 6,
+        button_hover_color = "rgba(6c72744d)",
+        on_double_click = maximize,
+      },
+    },
+  })
+  -- From right to left.
+  for _, button in ipairs({
+    { "close", "×", [[hl.dispatch(hl.dsp.window.close({ window = "address:%WINDOW%" }))]] },
+    -- Keeps the bar and the taskbar. Super + F is the full screen without them.
+    { "maximize", "□", maximize },
+    { "tile", "◫", [[hl.dispatch(hl.dsp.window.float({ action = "toggle", window = "address:%WINDOW%" }))]] },
+    { "minimize", "−", [[seaglass.minimize("%WINDOW%")]] },
+  }) do
+    hl.plugin.seaglassbar.add_button({ shape = button[1], icon = button[2], action = button[3], fg_color = "rgba(ffffffff)", size = 22 })
+  end
+
+  -- What floats over everything else stays bare.
+  hl.window_rule({ match = { tag = "pip" }, ["seaglassbar:no_bar"] = true })
+  hl.window_rule({ match = { class = "^WebcamOverlay-(small|medium|large)$" }, ["seaglassbar:no_bar"] = true })
+  hl.window_rule({ match = { title = "^Hermes HUD$" }, ["seaglassbar:no_bar"] = true })
+end
+
+-- Omarchy sets up its bars after the theme and your own files, so ours follow that.
+local found, modes = pcall(require, "default.hypr.workspace-modes")
+if found and modes.apply then
+  local apply = modes.apply
+  modes.apply = function(...)
+    apply(...)
+    titlebar()
+  end
+else
+  titlebar()
+end

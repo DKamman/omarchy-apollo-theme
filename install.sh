@@ -5,6 +5,9 @@
 #   ./install.sh                 install or update
 #   ./install.sh --glass frost   the same, with Hyprland's own frosted glass
 #   ./install.sh --glass own     back to our own glass shader (the default)
+#   ./install.sh --titlebar try  title bars on every window, in this session only
+#   ./install.sh --titlebar on   the same, from now on at every login
+#   ./install.sh --titlebar off  back to Omarchy's own, on floating windows only
 #   ./install.sh --check         change nothing; report what is and isn't in place
 #
 # The first run saves the settings it changes; ./uninstall.sh restores them.
@@ -24,6 +27,9 @@ HOOK=/etc/pacman.d/hooks/sea-glass.hook
 CARD=/usr/local/lib/sea-glass/card.frag.qsb
 SHADER="$HOME/.config/hypr/shaders/acrylicfinish.frag"
 CHOICE="$HOME/.config/sea-glass/glass"
+TITLEBAR="$HOME/.local/lib/sea-glass/titlebar.so"
+TITLEBAR_CHOICE="$HOME/.config/sea-glass/titlebar"
+TITLEBAR_LOADING="$HOME/.local/state/sea-glass/titlebar-loading"
 BACKUP="$HOME/.local/state/sea-glass/backup"
 
 say() { printf '\033[1m==>\033[0m %s\n' "$*"; }
@@ -33,6 +39,57 @@ hyprland_version() { hyprctl version -j | jq -r .version; }
 glass() { cat "$CHOICE" 2>/dev/null || echo own; }
 our_shader() { grep -qs '^// sea-glass:' "$SHADER"; }
 plugins() { for m in "$REPO"/plugins/*/manifest.json; do basename "$(dirname "$m")"; done; }
+
+# Hyprland answers slowly while it loads something, so don't stop at one missed answer.
+reload_until() {
+  hyprctl reload >/dev/null 2>&1 || true
+  for _ in {1..20}; do
+    if "$@"; then return; fi
+    sleep 0.5
+  done
+  return 1
+}
+titlebar_gone() { hyprctl plugin list -j | jq -e 'all(.[]?; .name != "seaglassbar")' >/dev/null 2>&1; }
+titlebar_loaded() { hyprctl plugin list -j | jq -e 'any(.[]?; .name == "seaglassbar")' >/dev/null 2>&1; }
+
+# The title bar runs inside Hyprland, so it is built here, for exactly the Hyprland
+# that is running. It is on its own: nothing else in this script builds or loads it.
+titlebar() {
+  local installed running build errors
+  if [[ $1 == off ]]; then
+    rm -f "$TITLEBAR_CHOICE" "$TITLEBAR_LOADING"
+    if reload_until titlebar_gone; then say "Title bars are off"; else say "Title bars are off from your next login"; fi
+    return
+  fi
+  grep -qs seaglassbar "$HOME/.local/state/omarchy/current/theme/hyprland.lua" ||
+    die "the Sea Glass theme is not active, or an older one is. Run ./install.sh first"
+  running=$(hyprctl version -j 2>/dev/null | jq -r .commit 2>/dev/null) || die "Hyprland does not answer. Run this in a terminal on your desktop"
+  installed=$(sed -n 's/^#define GIT_COMMIT_HASH *"\(.*\)"/\1/p' /usr/include/hyprland/src/version.h 2>/dev/null) || true
+  [[ -n $installed ]] || die "no Hyprland headers in /usr/include/hyprland, so the title bar can't be built"
+  [[ $installed == "$running" ]] || die "Hyprland was updated since you logged in. Log out and in, then run this again"
+  for c in cmake g++ pkg-config; do command -v "$c" >/dev/null || die "missing command: $c (sudo pacman -S --needed base-devel cmake)"; done
+
+  say "Building the title bar (about a minute)"
+  build=$(mktemp -d)
+  if ! { cmake -S "$REPO/titlebar" -B "$build" -DCMAKE_BUILD_TYPE=Release && cmake --build "$build" -j "$(nproc)"; } >"$build/log" 2>&1; then
+    grep -m5 -iE 'error' "$build/log" >&2 || true
+    die "building failed; nothing was loaded. The whole log is in $build/log"
+  fi
+  # One that is loaded can only be replaced after it is out.
+  rm -f "$TITLEBAR_CHOICE"
+  reload_until titlebar_gone || die "Hyprland does not let go of the title bar that is loaded. Log out and in, then run this again"
+  install -Dm755 "$build/titlebar.so" "$TITLEBAR"
+  rm -r "$build"
+  mkdir -p "${TITLEBAR_CHOICE%/*}" "${TITLEBAR_LOADING%/*}"
+  rm -f "$TITLEBAR_LOADING"
+  if [[ $1 == on ]]; then echo on; else hyprctl instances -j | jq -r --arg here "${HYPRLAND_INSTANCE_SIGNATURE:-}" '(map(select(.instance == $here)) + .)[0].instance'; fi >"$TITLEBAR_CHOICE"
+  if ! reload_until titlebar_loaded; then
+    rm -f "$TITLEBAR_CHOICE" "$TITLEBAR_LOADING"
+    hyprctl configerrors >&2
+    die "Hyprland did not load the title bar; it is off again"
+  fi
+  if [[ $1 == try ]]; then say "Title bars are on until you log out. To keep them: ./install.sh --titlebar on"; else say "Title bars are on"; fi
+}
 
 check() {
   local ok=0 p
@@ -46,6 +103,15 @@ check() {
     report "glass shader for Hyprland" our_shader
     report "Hyprland uses it" sh -c "hyprctl getoption decoration:blur:variant | grep -q acrylic"
     report "light for the launcher, dropdowns and dock" test -f "$CARD"
+  fi
+  case $(cat "$TITLEBAR_CHOICE" 2>/dev/null) in
+    "") echo "Title bars: off" ;;
+    on) echo "Title bars: on"; report "title bar loaded" titlebar_loaded ;;
+    *) echo "Title bars: tried out in one session"; report "title bar loaded" titlebar_loaded ;;
+  esac
+  if [[ -f $TITLEBAR_LOADING ]] && ! titlebar_loaded; then
+    echo "         Hyprland stopped within 10 seconds of loading them, so they stay off."
+    echo "         To try again: ./install.sh --titlebar try"
   fi
   report "light on the launcher and dropdowns" "$GLOW" check
   report "lighter headings, calm hovers, squarer switches, opening animation" "$TEXT" check
@@ -72,7 +138,13 @@ case ${1:-} in
     mkdir -p "$(dirname "$CHOICE")"
     echo "$2" >"$CHOICE"
     ;;
-  -h | --help) sed -n '2,10p' "$0"; exit ;;
+  --titlebar)
+    [[ ${2:-} == try || ${2:-} == on || ${2:-} == off ]] || die "--titlebar takes try, on or off"
+    for c in hyprctl jq; do command -v "$c" >/dev/null || die "missing command: $c"; done
+    titlebar "$2"
+    exit
+    ;;
+  -h | --help) sed -n '2,13p' "$0"; exit ;;
   *) die "unknown option: $1" ;;
 esac
 
@@ -214,6 +286,9 @@ say "Installing the icons"
 bash "$REPO/icons/install.sh" || say "Skipped: the apps keep the icons they had"
 
 # ------------------------------------------------------------------- apply --
+# After a Hyprland update the title bar has to be built again.
+retitle=false
+if [[ $(cat "$TITLEBAR_CHOICE" 2>/dev/null) == on ]]; then retitle=true; fi
 say "Applying"
 # Setting the theme you already have moves Omarchy on to the next wallpaper. An
 # update should keep the one you chose.
@@ -222,5 +297,6 @@ say "Applying"
 omarchy theme set "Sea Glass"
 hyprctl reloadshaders >/dev/null || true
 omarchy restart shell >/dev/null
+if [[ $retitle == true ]]; then (titlebar on) || say "Skipped: no title bars of our own"; fi
 say "Done. Log out and in once, so the launcher and menus pick up Inter."
 say "Check the result with ./install.sh --check"

@@ -74,10 +74,13 @@ Item {
 
   readonly property var windows: Hyprland.toplevels.values.filter(w => w.workspace).map(w => {
     var ipc = w.lastIpcObject || {}
+    var from = Logic.minimizedFrom(w.workspace.name, ipc.tags)
     return {
       appId: String((w.wayland && w.wayland.appId) || ipc["class"] || ""),
       address: "0x" + String(w.address).replace(/^0x/, ""),
-      ws: w.workspace.id,
+      ws: from || w.workspace.id,
+      minimized: from > 0,
+      floating: ipc.floating === true,
       fullscreen: ipc.fullscreen >= 2,
       wayland: w.wayland
     }
@@ -85,8 +88,19 @@ Item {
   readonly property string focusedAddress: Hyprland.activeToplevel ? "0x" + String(Hyprland.activeToplevel.address).replace(/^0x/, "") : ""
 
   function focusWorkspace(ws) { Hyprland.dispatch('hl.dsp.focus({ workspace = "' + ws + '" })') }
+  // A minimized window first goes back to the workspace it came from.
   function focusApp(addresses) {
-    Hyprland.dispatch('hl.dsp.focus({ window = "address:' + Logic.nextAddress(addresses, focusedAddress) + '" })')
+    var address = Logic.nextAddress(addresses, focusedAddress)
+    var target = 'window = "address:' + address + '"'
+    var w = windows.find(w => w.address === address)
+    if (w && w.minimized) Hyprland.dispatch('hl.dsp.window.move({ workspace = "' + w.ws + '", ' + target + ' })')
+    Hyprland.dispatch('hl.dsp.focus({ ' + target + ' })')
+    if (w && w.minimized && w.floating) Hyprland.dispatch('hl.dsp.window.alter_zorder({ mode = "top", ' + target + ' })')
+  }
+  // Hyprland says that a window moved, but not that it got a tag.
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) { if (event.name === "movewindowv2") Hyprland.refreshToplevels() }
   }
   function openPinned(appId) {
     var open = windows.filter(w => {
@@ -112,7 +126,7 @@ Item {
 
         readonly property var monitor: Hyprland.monitorFor(screen)
         readonly property int workspaceId: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
-        readonly property var here: root.windows.filter(w => w.ws === workspaceId)
+        readonly property var here: root.windows.filter(w => w.ws === workspaceId && !w.minimized)
         readonly property bool occupied: here.length > 0
         readonly property bool fullscreen: here.some(w => w.fullscreen)
 
@@ -156,6 +170,7 @@ Item {
           property string appId: ""
           property var addresses: []
           property string tipText: ""
+          property bool minimized: false
           property alias source: image.source
           signal activated()
           width: 44; height: 44
@@ -167,6 +182,7 @@ Item {
             sourceSize: Qt.size(76, 76)
             source: root.iconFor(tile.appId)
             asynchronous: true
+            opacity: tile.minimized ? 0.45 : 1
           }
           HoverHandler { id: tileHover; onHoveredChanged: hovered ? win.showTip(tile, tile.tipText) : win.hideTip(tile) }
           // Takes the click, so the group around it does not also handle it.
@@ -267,7 +283,8 @@ Item {
                       required property var modelData
                       appId: modelData.appId
                       addresses: modelData.addresses
-                      tipText: root.t("tip").arg(root.nameFor(appId)).arg(group.modelData.label)
+                      minimized: modelData.minimized
+                      tipText: minimized ? root.t("minimized").arg(root.nameFor(appId)) : root.t("tip").arg(root.nameFor(appId)).arg(group.modelData.label)
                       onActivated: root.focusApp(addresses)
                     }
                   }

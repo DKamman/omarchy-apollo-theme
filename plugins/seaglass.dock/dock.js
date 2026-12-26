@@ -5,9 +5,18 @@ function blockBase(workspaceId) {
   return workspaceId > 0 ? Math.floor((workspaceId - 1) / 10) * 10 : 0
 }
 
-// windows: [{ appId, address, ws }]. Returns one group per workspace of this
-// monitor that has windows, plus the active one even when it is empty:
-// [{ ws, label, apps: [{ appId, addresses }] }], in workspace order.
+// A minimized window waits on a special workspace, with a tag for the one it came
+// from. Gives that one, or 0 for a window that is not minimized.
+function minimizedFrom(workspaceName, tags) {
+  if (workspaceName !== "special:minimized") return 0
+  var tag = (tags || []).map(function (t) { return /^omarchy-minimized-from-([1-9][0-9]*)\*?$/.exec(t) }).find(Boolean)
+  return tag ? Number(tag[1]) : 1
+}
+
+// windows: [{ appId, address, ws, minimized }]. Returns one group per workspace of
+// this monitor that has windows, plus the active one even when it is empty:
+// [{ ws, label, apps: [{ appId, addresses, minimized }] }], in workspace order. An
+// app counts as minimized when all of its windows there are.
 function groupByWorkspace(windows, activeWs) {
   var base = blockBase(activeWs)
   var byWs = {}
@@ -15,8 +24,9 @@ function groupByWorkspace(windows, activeWs) {
     if (!w.appId || w.ws <= base || w.ws > base + 10) return
     var apps = byWs[w.ws] || (byWs[w.ws] = [])
     var app = apps.find(function (a) { return a.appId === w.appId })
-    if (app) app.addresses.push(w.address)
-    else apps.push({ appId: w.appId, addresses: [w.address] })
+    if (!app) apps.push(app = { appId: w.appId, addresses: [], minimized: true })
+    app.addresses.push(w.address)
+    if (!w.minimized) app.minimized = false
   })
   var groups = []
   for (var ws = base + 1; ws <= base + 10; ws++)
@@ -50,7 +60,7 @@ function pinClaims(pin, id, categories) {
 }
 
 var strings = {
-  en: { tip: "%1 · workspace %2", empty: "Workspace %1 · empty", pin: "Keep in dock", unpin: "Remove from dock", apps: "All apps", open: "New window", close: "Close window" },
-  nl: { tip: "%1 · workspace %2", empty: "Workspace %1 · leeg", pin: "Vastzetten in dock", unpin: "Losmaken van dock", apps: "Alle apps", open: "Nieuw venster", close: "Venster sluiten" }
+  en: { tip: "%1 · workspace %2", minimized: "%1 · minimized", empty: "Workspace %1 · empty", pin: "Keep in dock", unpin: "Remove from dock", apps: "All apps", open: "New window", close: "Close window" },
+  nl: { tip: "%1 · workspace %2", minimized: "%1 · geminimaliseerd", empty: "Workspace %1 · leeg", pin: "Vastzetten in dock", unpin: "Losmaken van dock", apps: "Alle apps", open: "Nieuw venster", close: "Venster sluiten" }
 }
 function text(lang, key) { return (strings[lang] || strings.en)[key] }

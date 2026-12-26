@@ -4,15 +4,24 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const source = readFileSync(new URL('../plugins/seaglass.dock/dock.js', import.meta.url), 'utf8').replace('.pragma library', '')
-const dock = new Function(source + '; return { groupByWorkspace, nextAddress, parsePins, togglePin, pinClaims }')()
+const dock = new Function(source + '; return { groupByWorkspace, minimizedFrom, nextAddress, parsePins, togglePin, pinClaims }')()
 const win = (appId, address, ws) => ({ appId, address, ws })
 
 test('groups open apps per workspace, one icon per app', () => {
   const groups = dock.groupByWorkspace([win('foot', 'a', 2), win('firefox', 'b', 1), win('foot', 'c', 2)], 1)
   assert.deepEqual(groups, [
-    { ws: 1, label: 1, apps: [{ appId: 'firefox', addresses: ['b'] }] },
-    { ws: 2, label: 2, apps: [{ appId: 'foot', addresses: ['a', 'c'] }] },
+    { ws: 1, label: 1, apps: [{ appId: 'firefox', addresses: ['b'], minimized: false }] },
+    { ws: 2, label: 2, apps: [{ appId: 'foot', addresses: ['a', 'c'], minimized: false }] },
   ])
+})
+
+test('a minimized window stays with the workspace it came from', () => {
+  assert.equal(dock.minimizedFrom('special:minimized', ['x', 'omarchy-minimized-from-3']), 3)
+  assert.equal(dock.minimizedFrom('special:minimized', undefined), 1)
+  assert.equal(dock.minimizedFrom('3', ['omarchy-minimized-from-2']), 0)
+  const down = { ...win('foot', 'a', 3), minimized: true }
+  assert.equal(dock.groupByWorkspace([down], 1)[1].apps[0].minimized, true)
+  assert.equal(dock.groupByWorkspace([down, win('foot', 'b', 3)], 1)[1].apps[0].minimized, false)
 })
 
 test('shows the active workspace even when it is empty', () => {
